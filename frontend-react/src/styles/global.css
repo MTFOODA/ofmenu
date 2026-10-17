@@ -1,0 +1,532 @@
+/* ============================================================
+   RESTAURANT MENU — UNIFIED DESIGN SYSTEM
+   Warm • Modern • Professional • Clean
+   Yellow + Orange + Light Brown + Cream + Dark Brown
+   ============================================================ */
+
+:root {
+  /* ---- Primary palette ---- */
+  --primary-yellow: #F4C430;
+  --primary-orange: #E67E22;
+  --dark-orange: #D35400;
+  --light-brown: #C8A27A;
+  --cream: #FFF8E7;
+  --light-background: #FFFDF7;
+  --dark-brown: #4A2C1A;
+  --text-dark: #2F241F;
+  --text-muted: #7A685C;
+  --white: #FFFFFF;
+  --border-color: #E8D8C3;
+  --success: #5C8A3D;
+  --danger: #C94C4C;
+  --warning: #D39841;
+
+  /* ---- Legacy aliases (backward compatible with existing pages) ---- */
+  --bg: var(--light-background);
+  --panel: rgba(255, 248, 231, 0.74);
+  --surface: var(--cream);
+  --card: var(--white);
+  --text: var(--text-dark);
+  --muted: var(--text-muted);
+  --border: rgba(74, 44, 26, 0.12);
+  --brand: var(--primary-orange);
+  --brand-dark: var(--dark-orange);
+  --brand-soft: #FBE3C2;
+
+  /* ---- Typography ---- */
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-body: "Segoe UI", Arial, sans-serif;
+
+  /* ---- Border radius scale ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* ---- Shadow scale ---- */
+  --shadow-sm: 0 2px 8px rgba(74, 44, 26, 0.08);
+  --shadow-md: 0 6px 18px rgba(74, 44, 26, 0.12);
+  --shadow-lg: 0 14px 32px rgba(74, 44, 26, 0.16);
+  --shadow: var(--shadow-md);
+
+  /* ---- Transitions ---- */
+  --transition: all 0.2s ease;
+
+  /* ---- Spacing scale ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 24px;
+  --space-6: 32px;
+}
+
+/* ============================================================
+   BASE / RESET
+   ============================================================ */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #FBF3E4 0%, var(--light-background) 40%, #F6E3B8 100%);
+  color: var(--text);
+    font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+    background: var(--theme-bg-main);
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-display);
+  color: var(--dark-brown);
+  line-height: 1.15;
+  margin-top: 0;
+}
+
+h1 { font-size: clamp(2rem, 4vw, 2.9rem); }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+h3 { font-size: 1.3rem; }
+
+p { margin-top: 0; }
+
+a {
+  color: var(--dark-orange);
+  transition: var(--transition);
+}
+
+a:hover {
+  color: var(--primary-orange);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(244, 196, 48, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-orange);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   FORMS — INPUTS
+   ============================================================ */
+input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--text);
+  padding: 0.85rem 1rem;
+  transition: var(--transition);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: rgba(211, 84, 0, 0.35);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary-orange);
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.15);
+  outline: none;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  accent-color: var(--primary-orange);
+  padding: 0;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ============================================================
+   LAYOUT / CONTAINERS
+   ============================================================ */
+.container {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.dashboard-shell {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 60px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: var(--dark-brown);
+}
+
+/* ============================================================
+   TOPBAR / NAVIGATION
+   ============================================================ */
+.topbar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-shell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 78px;
+  gap: 16px;
+}
+
+.brand-link {
+  color: var(--dark-brown);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: var(--transition);
+}
+
+.brand-link:hover {
+  color: var(--dark-orange);
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 600;
+  padding: 0.35rem 0.2rem;
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+}
+
+.site-nav a:hover {
+  color: var(--dark-orange);
+  border-bottom-color: var(--primary-yellow);
+}
+
+/* ============================================================
+   BUTTONS — UNIFIED SYSTEM
+   ============================================================ */
+.primary-btn,
+.secondary-btn,
+.link-btn,
+.pill-btn,
+.primary-action,
+.secondary-action,
+.action-btn,
+.small-btn,
+.login-btn,
+.checkout-link,
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  padding: 0.85rem 1.4rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.primary-btn,
+.primary-action {
+  background: linear-gradient(135deg, var(--primary-orange), var(--dark-orange));
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(230, 126, 34, 0.2);
+}
+
+.primary-btn:hover,
+.primary-action:hover {
+  background: linear-gradient(135deg, var(--dark-orange), #B64A00);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(230, 126, 34, 0.28);
+}
+
+.secondary-btn,
+.secondary-action {
+  background: var(--primary-yellow);
+  color: var(--dark-brown);
+}
+
+.secondary-btn:hover,
+.secondary-action:hover {
+  background: #EABE1F;
+  color: var(--dark-brown);
+  transform: translateY(-1px);
+}
+
+.link-btn,
+.pill-btn {
+  background: transparent;
+  color: var(--dark-orange);
+  border-color: rgba(211, 84, 0, 0.35);
+}
+
+.link-btn:hover,
+.pill-btn:hover {
+  background: rgba(230, 126, 34, 0.08);
+  color: var(--dark-orange);
+}
+
+button:disabled,
+button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ----- Status / action variant buttons (order flow etc.) ----- */
+.action-btn {
+  padding: 0.6rem 1rem;
+  font-size: 0.92rem;
+}
+
+.accept-btn,
+.complete-btn {
+  background: rgba(92, 138, 61, 0.14);
+  color: var(--success);
+}
+
+.accept-btn:hover,
+.complete-btn:hover {
+  background: rgba(92, 138, 61, 0.24);
+  color: var(--success);
+}
+
+.reject-btn {
+  background: rgba(201, 76, 76, 0.12);
+  color: var(--danger);
+}
+
+.reject-btn:hover {
+  background: rgba(201, 76, 76, 0.22);
+  color: var(--danger);
+}
+
+.prepare-btn {
+  background: rgba(244, 196, 48, 0.22);
+  color: #7A5B00;
+}
+
+.prepare-btn:hover {
+  background: rgba(244, 196, 48, 0.34);
+  color: #5E4500;
+}
+
+.ready-btn {
+  background: rgba(200, 162, 122, 0.22);
+  color: var(--dark-brown);
+}
+
+.ready-btn:hover {
+  background: rgba(200, 162, 122, 0.34);
+  color: var(--dark-brown);
+}
+
+/* ----- Small management buttons ----- */
+.small-btn {
+  border-radius: var(--radius-pill);
+  padding: 0.45rem 0.82rem;
+  font-size: 0.9rem;
+}
+
+.small-btn.edit { background: rgba(230, 126, 34, 0.12); color: var(--dark-orange); }
+.small-btn.edit:hover { background: rgba(230, 126, 34, 0.22); color: var(--dark-orange); }
+.small-btn.delete { background: rgba(201, 76, 76, 0.12); color: var(--danger); }
+.small-btn.delete:hover { background: rgba(201, 76, 76, 0.22); color: var(--danger); }
+.small-btn.disable { background: rgba(122, 104, 92, 0.12); color: var(--text-muted); }
+.small-btn.disable:hover { background: rgba(122, 104, 92, 0.22); color: var(--text-muted); }
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card,
+.stat-card,
+.action-card,
+.menu-card,
+.cart-summary,
+.cart-line,
+.order-card,
+.management-card,
+.modal-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+/* ============================================================
+   ALERTS / MESSAGES
+   ============================================================ */
+.error-box {
+  min-height: 22px;
+  color: var(--danger);
+  font-size: 0.95rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.success-box {
+  color: var(--success);
+  font-weight: 600;
+}
+
+/* ============================================================
+   EMPTY / LOADING STATES
+   ============================================================ */
+.empty-state {
+  padding: 1.5rem;
+  border: 1.5px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 248, 231, 0.55);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ============================================================
+   TABLES
+   ============================================================ */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 0.8rem 1rem;
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+th {
+  background: var(--primary-yellow);
+  color: var(--dark-brown);
+  font-weight: 700;
+}
+
+tbody tr {
+  transition: var(--transition);
+}
+
+tbody tr:hover {
+  background: rgba(255, 248, 231, 0.6);
+}
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+.status-pill,
+.badge {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.badge-yellow { background: rgba(244, 196, 48, 0.2); color: #7A5B00; }
+.badge-orange { background: rgba(230, 126, 34, 0.14); color: var(--dark-orange); }
+.badge-brown  { background: rgba(200, 162, 122, 0.22); color: var(--dark-brown); }
+.badge-green  { background: rgba(92, 138, 61, 0.14); color: var(--success); }
+.badge-red    { background: rgba(201, 76, 76, 0.12); color: var(--danger); }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: rgba(255, 248, 231, 0.45);
+  padding: 1.3rem 0 2rem;
+}
+
+.footer-inner {
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.hidden {
+  display: none !important;
+}
+
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="ltr"] {
+  direction: ltr;
+  text-align: left;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 720px) {
+  .nav-shell {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.8rem 0;
+    gap: 10px;
+  }
+
+  .site-nav {
+    justify-content: center;
+    gap: 16px;
+  }
+}

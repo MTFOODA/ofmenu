@@ -1,0 +1,1131 @@
+USED (unique): 369
+TOTAL en keys: 499 ar keys: 499
+MISSING FROM EN: 117
+  E: All
+  E: admin.empty.no_admins
+  E: admin.empty.no_archived
+  E: admin.empty.no_customers
+  E: admin.empty.no_orders
+  E: admin.msg.select_branch
+  E: admin.section.archived_info
+  E: admin.section.new_user
+  E: biz.both_languages_required
+  E: biz.branch_name_ar
+  E: biz.branch_name_en
+  E: biz.description_ar
+  E: biz.description_en
+  E: biz.error.description_pair
+  E: biz.error.name_ar_required
+  E: biz.error.name_en_required
+  E: biz.name_ar
+  E: biz.name_en
+  E: branch
+  E: branch.page.menu_preview
+  E: customer.btn.add_to_order
+  E: customer.error.no_context
+  E: customer.error.no_restaurant
+  E: customer.error.not_customer
+  E: customer.error.reservation_failed
+  E: customer.label.preparation
+  E: customer.msg.estimated_time_remaining
+  E: customer.msg.minutes
+  E: customer.status.already_done
+  E: customer.status.not_delivered
+  E: logged_out
+  E: opt.add_on_library
+  E: opt.add_on_price
+  E: opt.add_ons
+  E: opt.add_ons_hint
+  E: opt.allow_note
+  E: opt.allow_note_hint
+  E: opt.choose_size
+  E: opt.comment
+  E: opt.library_hint
+  E: opt.limits_hint
+  E: opt.manage_add_ons
+  E: opt.manage_sizes
+  E: opt.max_addons
+  E: opt.min_addons
+  E: opt.new_add_on
+  E: opt.new_size
+  E: opt.no_add_ons
+  E: opt.no_sizes
+  E: opt.note_placeholder
+  E: opt.optional_addons
+  E: opt.section_options
+  E: opt.show_to_customers
+  E: opt.show_to_customers_hint
+  E: opt.size_library
+  E: opt.size_price
+  E: opt.sizes
+  E: opt.sizes_hint
+  E: opt.unlimited
+  E: order
+  E: order_id
+  E: order_number
+  E: react.available_at_branch
+  E: react.available_items
+  E: react.confirm_cancel_order
+  E: react.confirm_complete_order
+  E: react.confirm_delete_category
+  E: react.confirm_delete_item
+  E: react.confirm_delete_user
+  E: react.created_success
+  E: react.deleted_success
+  E: react.edit_branch
+  E: react.edit_category
+  E: react.edit_item
+  E: react.no_allocation
+  E: react.no_branch_assigned
+  E: react.no_branch_users
+  E: react.no_branches_yet
+  E: react.no_categories_yet
+  E: react.no_master_items
+  E: react.no_matching_items
+  E: react.no_recent_orders
+  E: react.no_restaurant_users
+  E: react.no_tables_configured
+  E: react.orders_title
+  E: react.password_reset_ok
+  E: react.prep_minutes_hint
+  E: react.prep_minutes_invalid
+  E: react.prep_minutes_label
+  E: react.reset_password
+  E: react.th.actions
+  E: react.th.branch_name
+  E: react.th.code
+  E: react.th.total_resources
+  E: react.updated_success
+  E: registered
+  E: resource
+  E: resource_id
+  E: restaurant
+  E: restaurant.btn.save_information
+  E: restaurant.label.description
+  E: restaurant.label.google_maps
+  E: restaurant.label.opening_hours
+  E: restaurant.label.whatsapp
+  E: script
+  E: shared.close
+  E: shared.invalid_vat
+  E: shared.name
+  E: shared.password_rule
+  E: shared.percent
+  E: shared.phone
+  E: tables.allocation
+  E: tables.config_title
+  E: tables.number_of_tables
+  E: tables.save_inventory
+  E: tables.total_allocated
+  E: total
+MISSING FROM AR: 117
+  A: All
+  A: admin.empty.no_admins
+  A: admin.empty.no_archived
+  A: admin.empty.no_customers
+  A: admin.empty.no_orders
+  A: admin.msg.select_branch
+  A: admin.section.archived_info
+  A: admin.section.new_user
+  A: biz.both_languages_required
+  A: biz.branch_name_ar
+  A: biz.branch_name_en
+  A: biz.description_ar
+  A: biz.description_en
+  A: biz.error.description_pair
+  A: biz.error.name_ar_required
+  A: biz.error.name_en_required
+  A: biz.name_ar
+  A: biz.name_en
+  A: branch
+  A: branch.page.menu_preview
+  A: customer.btn.add_to_order
+  A: customer.error.no_context
+  A: customer.error.no_restaurant
+  A: customer.error.not_customer
+  A: customer.error.reservation_failed
+  A: customer.label.preparation
+  A: customer.msg.estimated_time_remaining
+  A: customer.msg.minutes
+  A: customer.status.already_done
+  A: customer.status.not_delivered
+  A: logged_out
+  A: opt.add_on_library
+  A: opt.add_on_price
+  A: opt.add_ons
+  A: opt.add_ons_hint
+  A: opt.allow_note
+  A: opt.allow_note_hint
+  A: opt.choose_size
+  A: opt.comment
+  A: opt.library_hint
+  A: opt.limits_hint
+  A: opt.manage_add_ons
+  A: opt.manage_sizes
+  A: opt.max_addons
+  A: opt.min_addons
+  A: opt.new_add_on
+  A: opt.new_size
+  A: opt.no_add_ons
+  A: opt.no_sizes
+  A: opt.note_placeholder
+  A: opt.optional_addons
+  A: opt.section_options
+  A: opt.show_to_customers
+  A: opt.show_to_customers_hint
+  A: opt.size_library
+  A: opt.size_price
+  A: opt.sizes
+  A: opt.sizes_hint
+  A: opt.unlimited
+  A: order
+  A: order_id
+  A: order_number
+  A: react.available_at_branch
+  A: react.available_items
+  A: react.confirm_cancel_order
+  A: react.confirm_complete_order
+  A: react.confirm_delete_category
+  A: react.confirm_delete_item
+  A: react.confirm_delete_user
+  A: react.created_success
+  A: react.deleted_success
+  A: react.edit_branch
+  A: react.edit_category
+  A: react.edit_item
+  A: react.no_allocation
+  A: react.no_branch_assigned
+  A: react.no_branch_users
+  A: react.no_branches_yet
+  A: react.no_categories_yet
+  A: react.no_master_items
+  A: react.no_matching_items
+  A: react.no_recent_orders
+  A: react.no_restaurant_users
+  A: react.no_tables_configured
+  A: react.orders_title
+  A: react.password_reset_ok
+  A: react.prep_minutes_hint
+  A: react.prep_minutes_invalid
+  A: react.prep_minutes_label
+  A: react.reset_password
+  A: react.th.actions
+  A: react.th.branch_name
+  A: react.th.code
+  A: react.th.total_resources
+  A: react.updated_success
+  A: registered
+  A: resource
+  A: resource_id
+  A: restaurant
+  A: restaurant.btn.save_information
+  A: restaurant.label.description
+  A: restaurant.label.google_maps
+  A: restaurant.label.opening_hours
+  A: restaurant.label.whatsapp
+  A: script
+  A: shared.close
+  A: shared.invalid_vat
+  A: shared.name
+  A: shared.password_rule
+  A: shared.percent
+  A: shared.phone
+  A: tables.allocation
+  A: tables.config_title
+  A: tables.number_of_tables
+  A: tables.save_inventory
+  A: tables.total_allocated
+  A: total
+--- source for All
+    dist\assets\index-BedeSqr3.js
+    node_modules\@babel\core\lib\config\validation\options.js
+    node_modules\@babel\core\lib\transformation\file\file.js
+    node_modules\@babel\core\lib\vendor\import-meta-resolve.js
+    node_modules\@babel\generator\lib\generators\flow.js
+    node_modules\@babel\generator\lib\generators\modules.js
+    node_modules\@babel\helper-module-transforms\lib\index.js
+    node_modules\@babel\helper-module-transforms\lib\lazy-modules.js
+    node_modules\@babel\helper-module-transforms\lib\normalize-and-load-metadata.js
+    node_modules\@babel\helper-string-parser\lib\index.js
+    node_modules\@babel\parser\lib\index.js
+    node_modules\@babel\plugin-transform-react-jsx-self\lib\index.js
+    node_modules\@babel\traverse\lib\path\conversion.js
+    node_modules\@babel\traverse\lib\path\family.js
+    node_modules\@babel\traverse\lib\path\index.js
+    node_modules\@babel\traverse\lib\scope\index.js
+    node_modules\@babel\traverse\lib\scope\lib\renamer.js
+    node_modules\@babel\types\lib\asserts\generated\index.js
+    node_modules\@babel\types\lib\builders\generated\lowercase.js
+    node_modules\@babel\types\lib\builders\generated\uppercase.js
+    node_modules\@babel\types\lib\definitions\core.js
+    node_modules\@babel\types\lib\definitions\flow.js
+    node_modules\@babel\types\lib\retrievers\getBindingIdentifiers.js
+    node_modules\@babel\types\lib\validators\generated\index.js
+    node_modules\@jridgewell\gen-mapping\dist\gen-mapping.umd.js
+    node_modules\@remix-run\router\dist\router.cjs.js
+    node_modules\@remix-run\router\dist\router.js
+    node_modules\@remix-run\router\dist\router.umd.js
+    node_modules\@remix-run\router\dist\router.umd.min.js
+    node_modules\baseline-browser-mapping\dist\index.js
+    node_modules\caniuse-lite\data\features\queryselector.js
+    node_modules\postcss\lib\container.js
+    node_modules\react\cjs\react-jsx-dev-runtime.development.js
+    node_modules\react\cjs\react-jsx-runtime.development.js
+    node_modules\react\cjs\react.development.js
+    node_modules\react\umd\react.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.production.min.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.production.min.js
+    node_modules\react-dom\cjs\react-dom-server.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server.browser.production.min.js
+    node_modules\react-dom\cjs\react-dom-server.node.development.js
+    node_modules\react-dom\cjs\react-dom-server.node.production.min.js
+    node_modules\react-dom\cjs\react-dom-test-utils.development.js
+    node_modules\react-dom\cjs\react-dom-test-utils.production.min.js
+    node_modules\react-dom\cjs\react-dom.development.js
+    node_modules\react-dom\cjs\react-dom.production.min.js
+    node_modules\react-dom\cjs\react-dom.profiling.min.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.production.min.js
+    node_modules\react-dom\umd\react-dom-server.browser.development.js
+    node_modules\react-dom\umd\react-dom-server.browser.production.min.js
+    node_modules\react-dom\umd\react-dom-test-utils.development.js
+    node_modules\react-dom\umd\react-dom-test-utils.production.min.js
+    node_modules\react-dom\umd\react-dom.development.js
+    node_modules\react-dom\umd\react-dom.production.min.js
+    node_modules\react-dom\umd\react-dom.profiling.min.js
+    node_modules\react-router\dist\index.js
+    node_modules\react-router\dist\react-router.development.js
+    node_modules\react-router\dist\umd\react-router.development.js
+    node_modules\react-router-dom\dist\index.js
+    node_modules\react-router-dom\dist\react-router-dom.development.js
+    node_modules\react-router-dom\dist\react-router-dom.production.min.js
+    node_modules\react-router-dom\dist\umd\react-router-dom.development.js
+    node_modules\react-router-dom\dist\umd\react-router-dom.production.min.js
+    node_modules\rollup\dist\rollup.js
+    node_modules\rollup\dist\es\shared\node-entry.js
+    node_modules\rollup\dist\es\shared\parseAst.js
+    node_modules\rollup\dist\es\shared\watch.js
+    node_modules\rollup\dist\shared\index.js
+    node_modules\rollup\dist\shared\parseAst.js
+    node_modules\rollup\dist\shared\rollup.js
+    node_modules\rollup\dist\shared\watch.js
+    node_modules\scheduler\cjs\scheduler-unstable_mock.development.js
+    node_modules\scheduler\cjs\scheduler-unstable_mock.production.min.js
+    node_modules\scheduler\cjs\scheduler.development.js
+    node_modules\scheduler\umd\scheduler-unstable_mock.development.js
+    node_modules\scheduler\umd\scheduler-unstable_mock.production.min.js
+    node_modules\semver\semver.js
+    node_modules\source-map-js\lib\array-set.js
+    node_modules\source-map-js\lib\base64-vlq.js
+    node_modules\source-map-js\lib\source-map-consumer.js
+    node_modules\source-map-js\lib\source-node.js
+    node_modules\vite\dist\node\cli.js
+    node_modules\vite\dist\node\constants.js
+    node_modules\vite\dist\node\index.js
+    node_modules\vite\dist\node\runtime.js
+    node_modules\vite\dist\node\chunks\dep-BB45zftN.js
+    node_modules\vite\dist\node\chunks\dep-BK3b2jBa.js
+    node_modules\vite\dist\node\chunks\dep-D-7KCb9p.js
+    node_modules\vite\dist\node\chunks\dep-Dnp7gl8U.js
+    src\api\client.js
+    src\components\ItemOptionsEditor.jsx
+    src\pages\LoginPage.jsx
+    src\pages\admin\AdminLayout.jsx
+    src\pages\branch\BranchMenuPreviewPage.jsx
+    src\pages\branch\TablesPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\restaurant\RestaurantLayout.jsx
+    src\utils\validation.js
+--- source for admin.empty.no_admins
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminAdminsPage.jsx
+--- source for admin.empty.no_archived
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminRestaurantHistoryPage.jsx
+--- source for admin.empty.no_customers
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminCustomersPage.jsx
+--- source for admin.empty.no_orders
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminOrdersPage.jsx
+--- source for admin.msg.select_branch
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminRestaurantUserPage.jsx
+--- source for admin.section.archived_info
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminRestaurantHistoryDetailsPage.jsx
+--- source for admin.section.new_user
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminRestaurantUserPage.jsx
+--- source for biz.both_languages_required
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for biz.branch_name_ar
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for biz.branch_name_en
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for biz.description_ar
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for biz.description_en
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for biz.error.description_pair
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for biz.error.name_ar_required
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminAddRestaurantPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for biz.error.name_en_required
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminAddRestaurantPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for biz.name_ar
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+    src\pages\admin\AdminAddRestaurantPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for biz.name_en
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+    src\pages\admin\AdminAddRestaurantPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for branch
+    dist\assets\index-BedeSqr3.js
+    node_modules\@remix-run\router\dist\router.cjs.js
+    node_modules\@remix-run\router\dist\router.js
+    node_modules\@remix-run\router\dist\router.umd.js
+    node_modules\react-dom\index.js
+    node_modules\react-dom\profiling.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js
+    node_modules\react-dom\cjs\react-dom-server.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server.node.development.js
+    node_modules\react-dom\cjs\react-dom-test-utils.development.js
+    node_modules\react-dom\cjs\react-dom.development.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\umd\react-dom-server.browser.development.js
+    node_modules\react-dom\umd\react-dom-test-utils.development.js
+    node_modules\react-dom\umd\react-dom.development.js
+    node_modules\react-router\dist\index.js
+    node_modules\react-router\dist\react-router.development.js
+    node_modules\react-router\dist\umd\react-router.development.js
+    node_modules\rollup\dist\es\shared\node-entry.js
+    node_modules\rollup\dist\es\shared\watch.js
+    node_modules\rollup\dist\shared\index.js
+    node_modules\rollup\dist\shared\rollup.js
+    node_modules\vite\dist\node\chunks\dep-BK3b2jBa.js
+    node_modules\vite\dist\node\chunks\dep-D-7KCb9p.js
+    src\App.jsx
+    src\api\endpoints.js
+    src\components\DashboardLayout.jsx
+    src\components\OrderCard.jsx
+    src\components\Toast.jsx
+    src\context\CustomerContext.jsx
+    src\context\I18nContext.jsx
+    src\pages\admin\AdminDashboardPage.jsx
+    src\pages\admin\AdminOrdersPage.jsx
+    src\pages\admin\AdminRestaurantDetailsPage.jsx
+    src\pages\admin\AdminRestaurantHistoryDetailsPage.jsx
+    src\pages\admin\AdminRestaurantsPage.jsx
+    src\pages\admin\AdminRestaurantUserPage.jsx
+    src\pages\admin\AdminUsersPage.jsx
+    src\pages\branch\BranchAvailabilityPage.jsx
+    src\pages\branch\BranchLayout.jsx
+    src\pages\branch\BranchMenuPreviewPage.jsx
+    src\pages\branch\BranchOrdersPage.jsx
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\branch\TablesPage.jsx
+    src\pages\customer\BranchSelectPage.jsx
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\customer\OrderSuccessPage.jsx
+    src\pages\customer\ResourceSelectPage.jsx
+    src\pages\customer\RestaurantSelectPage.jsx
+    src\pages\restaurant\BranchManagementPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+    src\pages\restaurant\RestaurantDashboardPage.jsx
+    src\pages\restaurant\RestaurantLayout.jsx
+    src\pages\restaurant\UserInfoPage.jsx
+    src\routes\guards.jsx
+--- source for branch.page.menu_preview
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchMenuPreviewPage.jsx
+--- source for customer.btn.add_to_order
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CustomerMenuPage.jsx
+--- source for customer.error.no_context
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\customer\ResourceSelectPage.jsx
+--- source for customer.error.no_restaurant
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\BranchSelectPage.jsx
+--- source for customer.error.not_customer
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CustomerOrdersPage.jsx
+--- source for customer.error.reservation_failed
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\ResourceSelectPage.jsx
+--- source for customer.label.preparation
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CustomerOrdersPage.jsx
+--- source for customer.msg.estimated_time_remaining
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderTrackingPopup.jsx
+--- source for customer.msg.minutes
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderTrackingPopup.jsx
+--- source for customer.status.already_done
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CustomerOrdersPage.jsx
+--- source for customer.status.not_delivered
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CustomerOrdersPage.jsx
+--- source for logged_out
+    dist\assets\index-BedeSqr3.js
+    src\components\DashboardLayout.jsx
+    src\pages\LoginPage.jsx
+    src\pages\admin\AdminLayout.jsx
+    src\pages\customer\CustomerLayout.jsx
+    src\pages\customer\RestaurantSelectPage.jsx
+--- source for opt.add_on_library
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.add_on_price
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.add_ons
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+    src\components\OrderCard.jsx
+--- source for opt.add_ons_hint
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.allow_note
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.allow_note_hint
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.choose_size
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+--- source for opt.comment
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+--- source for opt.library_hint
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.limits_hint
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.manage_add_ons
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.manage_sizes
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.max_addons
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.min_addons
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.new_add_on
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.new_size
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.no_add_ons
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.no_sizes
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.note_placeholder
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CustomerMenuPage.jsx
+--- source for opt.optional_addons
+    dist\assets\index-BedeSqr3.js
+    src\pages\customer\CustomerMenuPage.jsx
+--- source for opt.section_options
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.show_to_customers
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.show_to_customers_hint
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.size_library
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.size_price
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.sizes
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.sizes_hint
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for opt.unlimited
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+--- source for order
+    dist\assets\index-BedeSqr3.js
+    node_modules\@babel\helpers\lib\helpers-generated.js
+    node_modules\@babel\helpers\lib\helpers\createForOfIteratorHelper.js
+    node_modules\@babel\helpers\lib\helpers\createForOfIteratorHelperLoose.js
+    node_modules\@babel\helpers\lib\helpers\nonIterableRest.js
+    node_modules\@babel\helpers\lib\helpers\nonIterableSpread.js
+    node_modules\@babel\parser\lib\index.js
+    node_modules\@remix-run\router\dist\router.cjs.js
+    node_modules\@remix-run\router\dist\router.js
+    node_modules\@remix-run\router\dist\router.umd.js
+    node_modules\@vitejs\plugin-react\dist\refresh-runtime.js
+    node_modules\caniuse-lite\data\features.js
+    node_modules\caniuse-lite\data\features\border-image.js
+    node_modules\caniuse-lite\data\features\border-radius.js
+    node_modules\caniuse-lite\data\features\mediarecorder.js
+    node_modules\caniuse-lite\data\features\ol-reversed.js
+    node_modules\lru-cache\index.js
+    node_modules\react\cjs\react-jsx-dev-runtime.development.js
+    node_modules\react\cjs\react-jsx-runtime.development.js
+    node_modules\react\cjs\react.development.js
+    node_modules\react\umd\react.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.production.min.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.production.min.js
+    node_modules\react-dom\cjs\react-dom-server.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server.browser.production.min.js
+    node_modules\react-dom\cjs\react-dom-server.node.development.js
+    node_modules\react-dom\cjs\react-dom-server.node.production.min.js
+    node_modules\react-dom\cjs\react-dom.development.js
+    node_modules\react-dom\cjs\react-dom.production.min.js
+    node_modules\react-dom\cjs\react-dom.profiling.min.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.production.min.js
+    node_modules\react-dom\umd\react-dom-server.browser.development.js
+    node_modules\react-dom\umd\react-dom-server.browser.production.min.js
+    node_modules\react-dom\umd\react-dom.development.js
+    node_modules\react-dom\umd\react-dom.production.min.js
+    node_modules\react-dom\umd\react-dom.profiling.min.js
+    node_modules\react-router\dist\index.js
+    node_modules\react-router\dist\react-router.development.js
+    node_modules\react-router\dist\umd\react-router.development.js
+    node_modules\rollup\dist\es\shared\node-entry.js
+    node_modules\rollup\dist\es\shared\parseAst.js
+    node_modules\rollup\dist\shared\loadConfigFile.js
+    node_modules\rollup\dist\shared\parseAst.js
+    node_modules\rollup\dist\shared\rollup.js
+    node_modules\scheduler\cjs\scheduler-unstable_mock.development.js
+    node_modules\scheduler\cjs\scheduler.development.js
+    node_modules\scheduler\umd\scheduler-unstable_mock.development.js
+    node_modules\semver\bin\semver.js
+    node_modules\source-map-js\lib\mapping-list.js
+    node_modules\source-map-js\lib\quick-sort.js
+    node_modules\source-map-js\lib\source-map-consumer.js
+    node_modules\vite\dist\node\runtime.js
+    node_modules\vite\dist\node\chunks\dep-BB45zftN.js
+    node_modules\vite\dist\node\chunks\dep-BK3b2jBa.js
+    node_modules\vite\dist\node\chunks\dep-Dnp7gl8U.js
+    src\App.jsx
+    src\main.jsx
+    src\api\client.js
+    src\api\endpoints.js
+    src\components\Modal.jsx
+    src\components\OrderCard.jsx
+    src\components\OrderTrackingPopup.jsx
+    src\components\Toast.jsx
+    src\context\CustomerContext.jsx
+    src\hooks\usePolling.js
+    src\pages\admin\AdminCustomersPage.jsx
+    src\pages\admin\AdminOrdersPage.jsx
+    src\pages\admin\AdminRestaurantDetailsPage.jsx
+    src\pages\admin\AdminRestaurantsPage.jsx
+    src\pages\branch\BranchLayout.jsx
+    src\pages\branch\BranchOrdersPage.jsx
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\CustomerLayout.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\customer\CustomerOrdersPage.jsx
+    src\pages\customer\OrderSuccessPage.jsx
+    src\pages\restaurant\RestaurantDashboardPage.jsx
+    src\pages\restaurant\RestaurantLayout.jsx
+    src\pages\restaurant\RestaurantOrdersPage.jsx
+    src\routes\guards.jsx
+    src\styles\imports.js
+--- source for order_id
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchOrdersPage.jsx
+--- source for order_number
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+    src\pages\admin\AdminOrdersPage.jsx
+    src\pages\branch\BranchLayout.jsx
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\CustomerOrdersPage.jsx
+    src\pages\customer\OrderSuccessPage.jsx
+    src\pages\restaurant\RestaurantDashboardPage.jsx
+    src\pages\restaurant\RestaurantLayout.jsx
+--- source for react.available_at_branch
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchAvailabilityPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for react.available_items
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for react.confirm_cancel_order
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+--- source for react.confirm_complete_order
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+--- source for react.confirm_delete_category
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for react.confirm_delete_item
+    dist\assets\index-BedeSqr3.js
+    src\components\ItemOptionsEditor.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for react.confirm_delete_user
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminUsersPage.jsx
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+    src\pages\restaurant\RestaurantUsersPage.jsx
+--- source for react.created_success
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminAddAdminPage.jsx
+    src\pages\admin\AdminAddRestaurantPage.jsx
+    src\pages\admin\AdminRestaurantUserPage.jsx
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchManagementPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+    src\pages\restaurant\RestaurantUsersPage.jsx
+--- source for react.deleted_success
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminRestaurantDeletePage.jsx
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+    src\pages\restaurant\RestaurantUsersPage.jsx
+--- source for react.edit_branch
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for react.edit_category
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for react.edit_item
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for react.no_allocation
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for react.no_branch_assigned
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchAvailabilityPage.jsx
+    src\pages\branch\BranchMenuPreviewPage.jsx
+    src\pages\branch\TablesPage.jsx
+--- source for react.no_branch_users
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+--- source for react.no_branches_yet
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchManagementPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+--- source for react.no_categories_yet
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for react.no_master_items
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchAvailabilityPage.jsx
+--- source for react.no_matching_items
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchMenuPreviewPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+--- source for react.no_recent_orders
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchLayout.jsx
+--- source for react.no_restaurant_users
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminRestaurantDetailsPage.jsx
+    src\pages\admin\AdminUsersPage.jsx
+    src\pages\restaurant\RestaurantUsersPage.jsx
+--- source for react.no_tables_configured
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for react.orders_title
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantOrdersPage.jsx
+--- source for react.password_reset_ok
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminInfoPage.jsx
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+--- source for react.prep_minutes_hint
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+--- source for react.prep_minutes_invalid
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+--- source for react.prep_minutes_label
+    dist\assets\index-BedeSqr3.js
+    src\components\OrderCard.jsx
+--- source for react.reset_password
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+--- source for react.th.actions
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for react.th.branch_name
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for react.th.code
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminRestaurantHistoryDetailsPage.jsx
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for react.th.total_resources
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\BranchManagementPage.jsx
+--- source for react.updated_success
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\BranchManagementPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+--- source for registered
+    dist\assets\index-BedeSqr3.js
+    node_modules\@vitejs\plugin-react\dist\refresh-runtime.js
+    node_modules\esbuild\lib\main.js
+    node_modules\react-dom\cjs\react-dom.development.js
+    node_modules\react-dom\umd\react-dom.development.js
+    node_modules\rollup\dist\es\shared\node-entry.js
+    node_modules\rollup\dist\shared\rollup.js
+    node_modules\vite\dist\node\chunks\dep-BK3b2jBa.js
+    src\pages\LoginPage.jsx
+    src\pages\RegisterPage.jsx
+--- source for resource
+    dist\assets\index-BedeSqr3.js
+    node_modules\@babel\helpers\lib\helpers\usingCtx.js
+    node_modules\@remix-run\router\dist\router.cjs.js
+    node_modules\@remix-run\router\dist\router.js
+    node_modules\@remix-run\router\dist\router.umd.js
+    node_modules\caniuse-lite\data\features.js
+    node_modules\caniuse-lite\data\features\subresource-bundling.js
+    node_modules\caniuse-lite\data\features\subresource-integrity.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js
+    node_modules\react-dom\cjs\react-dom-server.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server.node.development.js
+    node_modules\react-dom\cjs\react-dom.development.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\umd\react-dom-server.browser.development.js
+    node_modules\react-dom\umd\react-dom.development.js
+    node_modules\rollup\dist\es\shared\watch.js
+    node_modules\rollup\dist\shared\index.js
+    node_modules\vite\dist\node\chunks\dep-BK3b2jBa.js
+    node_modules\vite\dist\node\chunks\dep-Dnp7gl8U.js
+    src\App.jsx
+    src\components\OrderCard.jsx
+    src\context\CustomerContext.jsx
+    src\pages\branch\BranchLayout.jsx
+    src\pages\branch\TablesPage.jsx
+    src\pages\customer\BranchSelectPage.jsx
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\customer\CustomerOrdersPage.jsx
+    src\pages\customer\OrderSuccessPage.jsx
+    src\pages\customer\ResourceSelectPage.jsx
+    src\pages\restaurant\BranchManagementPage.jsx
+    src\routes\guards.jsx
+    src\styles\imports.js
+--- source for resource_id
+    dist\assets\index-BedeSqr3.js
+    src\context\CustomerContext.jsx
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\OrderSuccessPage.jsx
+    src\pages\customer\ResourceSelectPage.jsx
+--- source for restaurant
+    dist\assets\index-BedeSqr3.js
+    src\App.jsx
+    src\api\client.js
+    src\api\endpoints.js
+    src\components\ItemOptionsEditor.jsx
+    src\components\OrderTrackingPopup.jsx
+    src\components\Toast.jsx
+    src\context\AuthContext.jsx
+    src\context\CustomerContext.jsx
+    src\context\I18nContext.jsx
+    src\pages\admin\AdminAddRestaurantPage.jsx
+    src\pages\admin\AdminCustomersPage.jsx
+    src\pages\admin\AdminDashboardPage.jsx
+    src\pages\admin\AdminLayout.jsx
+    src\pages\admin\AdminOrdersPage.jsx
+    src\pages\admin\AdminRestaurantDeletePage.jsx
+    src\pages\admin\AdminRestaurantDetailsPage.jsx
+    src\pages\admin\AdminRestaurantHistoryDetailsPage.jsx
+    src\pages\admin\AdminRestaurantHistoryPage.jsx
+    src\pages\admin\AdminRestaurantsPage.jsx
+    src\pages\admin\AdminRestaurantUserPage.jsx
+    src\pages\admin\AdminUsersPage.jsx
+    src\pages\branch\BranchAvailabilityPage.jsx
+    src\pages\branch\BranchLayout.jsx
+    src\pages\branch\BranchMenuPreviewPage.jsx
+    src\pages\branch\BranchOrdersPage.jsx
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\customer\BranchSelectPage.jsx
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\customer\CustomerOrdersPage.jsx
+    src\pages\customer\OrderSuccessPage.jsx
+    src\pages\customer\ResourceSelectPage.jsx
+    src\pages\customer\RestaurantSelectPage.jsx
+    src\pages\restaurant\BranchManagementPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+    src\pages\restaurant\RestaurantDashboardPage.jsx
+    src\pages\restaurant\RestaurantInfoPage.jsx
+    src\pages\restaurant\RestaurantLayout.jsx
+    src\pages\restaurant\RestaurantOrdersPage.jsx
+    src\pages\restaurant\RestaurantUsersPage.jsx
+    src\routes\guards.jsx
+    src\styles\imports.js
+--- source for restaurant.btn.save_information
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantInfoPage.jsx
+--- source for restaurant.label.description
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantInfoPage.jsx
+--- source for restaurant.label.google_maps
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantInfoPage.jsx
+--- source for restaurant.label.opening_hours
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantInfoPage.jsx
+--- source for restaurant.label.whatsapp
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantInfoPage.jsx
+--- source for script
+    dist\assets\index-BedeSqr3.js
+    node_modules\@babel\core\lib\config\config-chain.js
+    node_modules\@babel\core\lib\config\config-descriptors.js
+    node_modules\@babel\core\lib\config\full.js
+    node_modules\@babel\core\lib\config\item.js
+    node_modules\@babel\core\lib\config\partial.js
+    node_modules\@babel\core\lib\config\printer.js
+    node_modules\@babel\core\lib\config\files\module-types.js
+    node_modules\@babel\core\lib\config\validation\option-assertions.js
+    node_modules\@babel\core\lib\errors\rewrite-stack-trace.js
+    node_modules\@babel\core\lib\parser\util\missing-plugin-helper.js
+    node_modules\@babel\core\lib\vendor\import-meta-resolve.js
+    node_modules\@babel\generator\lib\generators\classes.js
+    node_modules\@babel\generator\lib\generators\index.js
+    node_modules\@babel\generator\lib\generators\typescript.js
+    node_modules\@babel\helper-module-transforms\lib\index.js
+    node_modules\@babel\helper-module-transforms\lib\rewrite-live-references.js
+    node_modules\@babel\helper-validator-option\lib\validator.js
+    node_modules\@babel\helpers\lib\helpers-generated.js
+    node_modules\@babel\helpers\lib\helpers\applyDecoratedDescriptor.js
+    node_modules\@babel\helpers\lib\helpers\applyDecs.js
+    node_modules\@babel\helpers\lib\helpers\applyDecs2203.js
+    node_modules\@babel\helpers\lib\helpers\applyDecs2203R.js
+    node_modules\@babel\helpers\lib\helpers\applyDecs2301.js
+    node_modules\@babel\helpers\lib\helpers\applyDecs2305.js
+    node_modules\@babel\helpers\lib\helpers\applyDecs2311.js
+    node_modules\@babel\helpers\lib\helpers\classApplyDescriptorDestructureSet.js
+    node_modules\@babel\helpers\lib\helpers\classApplyDescriptorGet.js
+    node_modules\@babel\helpers\lib\helpers\classApplyDescriptorSet.js
+    node_modules\@babel\helpers\lib\helpers\classCheckPrivateStaticFieldDescriptor.js
+    node_modules\@babel\helpers\lib\helpers\classExtractFieldDescriptor.js
+    node_modules\@babel\helpers\lib\helpers\classPrivateFieldDestructureSet.js
+    node_modules\@babel\helpers\lib\helpers\classPrivateFieldGet.js
+    node_modules\@babel\helpers\lib\helpers\classPrivateFieldSet.js
+    node_modules\@babel\helpers\lib\helpers\classStaticPrivateFieldDestructureSet.js
+    node_modules\@babel\helpers\lib\helpers\classStaticPrivateFieldSpecGet.js
+    node_modules\@babel\helpers\lib\helpers\classStaticPrivateFieldSpecSet.js
+    node_modules\@babel\helpers\lib\helpers\createClass.js
+    node_modules\@babel\helpers\lib\helpers\decorate.js
+    node_modules\@babel\helpers\lib\helpers\defaults.js
+    node_modules\@babel\helpers\lib\helpers\get.js
+    node_modules\@babel\helpers\lib\helpers\importDeferProxy.js
+    node_modules\@babel\helpers\lib\helpers\initializerDefineProperty.js
+    node_modules\@babel\helpers\lib\helpers\initializerWarningHelper.js
+    node_modules\@babel\helpers\lib\helpers\interopRequireWildcard.js
+    node_modules\@babel\helpers\lib\helpers\objectSpread.js
+    node_modules\@babel\helpers\lib\helpers\objectSpread2.js
+    node_modules\@babel\helpers\lib\helpers\set.js
+    node_modules\@babel\helpers\lib\helpers\setFunctionName.js
+    node_modules\@babel\parser\lib\index.js
+    node_modules\@babel\types\lib\index.js
+    node_modules\@babel\types\lib\builders\generated\lowercase.js
+    node_modules\@babel\types\lib\builders\typescript\createTSUnionType.js
+    node_modules\@babel\types\lib\definitions\core.js
+    node_modules\@babel\types\lib\definitions\index.js
+    node_modules\@babel\types\lib\definitions\typescript.js
+    node_modules\@jridgewell\gen-mapping\dist\gen-mapping.umd.js
+    node_modules\@jridgewell\remapping\dist\remapping.umd.js
+    node_modules\@jridgewell\sourcemap-codec\dist\sourcemap-codec.umd.js
+    node_modules\@jridgewell\trace-mapping\dist\trace-mapping.umd.js
+    node_modules\@remix-run\router\dist\router.cjs.js
+    node_modules\@remix-run\router\dist\router.js
+    node_modules\@remix-run\router\dist\router.umd.js
+    node_modules\@remix-run\router\dist\router.umd.min.js
+    node_modules\@vitejs\plugin-react\dist\index.js
+    node_modules\@vitejs\plugin-react\dist\refresh-runtime.js
+    node_modules\browserslist\cli.js
+    node_modules\caniuse-lite\data\features.js
+    node_modules\caniuse-lite\data\features\css-media-scripting.js
+    node_modules\caniuse-lite\data\features\es6-module.js
+    node_modules\caniuse-lite\data\features\script-async.js
+    node_modules\caniuse-lite\data\features\script-defer.js
+    node_modules\debug\src\browser.js
+    node_modules\debug\src\node.js
+    node_modules\esbuild\install.js
+    node_modules\esbuild\lib\main.js
+    node_modules\gensync\index.js
+    node_modules\jsesc\jsesc.js
+    node_modules\json5\dist\index.js
+    node_modules\react\cjs\react-jsx-dev-runtime.development.js
+    node_modules\react\cjs\react-jsx-runtime.development.js
+    node_modules\react\cjs\react.development.js
+    node_modules\react\umd\react.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.production.min.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.production.min.js
+    node_modules\react-dom\cjs\react-dom-server.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server.browser.production.min.js
+    node_modules\react-dom\cjs\react-dom-server.node.development.js
+    node_modules\react-dom\cjs\react-dom-server.node.production.min.js
+    node_modules\react-dom\cjs\react-dom-test-utils.development.js
+    node_modules\react-dom\cjs\react-dom.development.js
+    node_modules\react-dom\cjs\react-dom.production.min.js
+    node_modules\react-dom\cjs\react-dom.profiling.min.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.production.min.js
+    node_modules\react-dom\umd\react-dom-server.browser.development.js
+    node_modules\react-dom\umd\react-dom-server.browser.production.min.js
+    node_modules\react-dom\umd\react-dom-test-utils.development.js
+    node_modules\react-dom\umd\react-dom.development.js
+    node_modules\react-dom\umd\react-dom.production.min.js
+    node_modules\react-dom\umd\react-dom.profiling.min.js
+    node_modules\react-router\dist\index.js
+    node_modules\react-router\dist\react-router.development.js
+    node_modules\react-router\dist\umd\react-router.development.js
+    node_modules\react-router\dist\umd\react-router.production.min.js
+    node_modules\react-router-dom\server.js
+    node_modules\react-router-dom\dist\index.js
+    node_modules\react-router-dom\dist\react-router-dom.development.js
+    node_modules\react-router-dom\dist\server.js
+    node_modules\react-router-dom\dist\umd\react-router-dom.development.js
+    node_modules\react-router-dom\dist\umd\react-router-dom.production.min.js
+    node_modules\rollup\dist\native.js
+    node_modules\rollup\dist\es\shared\node-entry.js
+    node_modules\rollup\dist\es\shared\parseAst.js
+    node_modules\rollup\dist\shared\loadConfigFile.js
+    node_modules\rollup\dist\shared\parseAst.js
+    node_modules\rollup\dist\shared\rollup.js
+    node_modules\source-map-js\lib\util.js
+    node_modules\update-browserslist-db\cli.js
+    node_modules\vite\dist\node\cli.js
+    node_modules\vite\dist\node\runtime.js
+    node_modules\vite\dist\node\chunks\dep-BK3b2jBa.js
+    node_modules\vite\dist\node\chunks\dep-D-7KCb9p.js
+    node_modules\vite\dist\node\chunks\dep-Dnp7gl8U.js
+    src\components\ItemOptionsEditor.jsx
+    src\components\MenuCard.jsx
+    src\pages\LoginPage.jsx
+    src\pages\branch\BranchMenuPreviewPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\restaurant\MenuManagementPage.jsx
+    src\pages\restaurant\RestaurantInfoPage.jsx
+    src\utils\validation.js
+--- source for shared.close
+    dist\assets\index-BedeSqr3.js
+    src\components\Toast.jsx
+--- source for shared.invalid_vat
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantInfoPage.jsx
+--- source for shared.name
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminCustomersPage.jsx
+    src\pages\admin\AdminRestaurantHistoryDetailsPage.jsx
+--- source for shared.password_rule
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminAddAdminPage.jsx
+    src\pages\admin\AdminAddRestaurantPage.jsx
+    src\pages\admin\AdminInfoPage.jsx
+    src\pages\admin\AdminRestaurantUserPage.jsx
+    src\pages\branch\BranchUsersPage.jsx
+    src\pages\restaurant\BranchUsersPage.jsx
+    src\pages\restaurant\RestaurantUsersPage.jsx
+    src\pages\restaurant\UserInfoPage.jsx
+    src\utils\validation.js
+--- source for shared.percent
+    dist\assets\index-BedeSqr3.js
+    src\pages\restaurant\RestaurantInfoPage.jsx
+--- source for shared.phone
+    dist\assets\index-BedeSqr3.js
+    src\pages\admin\AdminCustomersPage.jsx
+--- source for tables.allocation
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for tables.config_title
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for tables.number_of_tables
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for tables.save_inventory
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for tables.total_allocated
+    dist\assets\index-BedeSqr3.js
+    src\pages\branch\TablesPage.jsx
+--- source for total
+    dist\assets\index-BedeSqr3.js
+    node_modules\@babel\helper-string-parser\lib\index.js
+    node_modules\@babel\parser\lib\index.js
+    node_modules\@remix-run\router\dist\router.cjs.js
+    node_modules\@remix-run\router\dist\router.js
+    node_modules\@remix-run\router\dist\router.umd.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server-legacy.node.development.js
+    node_modules\react-dom\cjs\react-dom-server.browser.development.js
+    node_modules\react-dom\cjs\react-dom-server.node.development.js
+    node_modules\react-dom\cjs\react-dom.development.js
+    node_modules\react-dom\umd\react-dom-server-legacy.browser.development.js
+    node_modules\react-dom\umd\react-dom-server.browser.development.js
+    node_modules\react-dom\umd\react-dom.development.js
+    node_modules\rollup\dist\es\shared\node-entry.js
+    node_modules\rollup\dist\shared\rollup.js
+    node_modules\vite\dist\node\chunks\dep-BK3b2jBa.js
+    src\components\OrderCard.jsx
+    src\components\OrderTrackingPopup.jsx
+    src\pages\admin\AdminOrdersPage.jsx
+    src\pages\branch\BranchLayout.jsx
+    src\pages\branch\TablesPage.jsx
+    src\pages\customer\CartPage.jsx
+    src\pages\customer\CustomerMenuPage.jsx
+    src\pages\customer\CustomerOrdersPage.jsx
+    src\pages\customer\OrderSuccessPage.jsx
+    src\pages\restaurant\BranchManagementPage.jsx

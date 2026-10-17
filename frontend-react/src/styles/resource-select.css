@@ -1,0 +1,198 @@
+/* ============================================================
+   RESOURCE SELECTION PAGE — cinema-style seat picker
+   Uses the unified design system defined in css/global.css
+   ============================================================ */
+
+.select-page {
+  background:
+    radial-gradient(circle at top left, rgba(244, 196, 48, 0.22), transparent 45%),
+    linear-gradient(135deg, #FBF3E4 0%, var(--light-background) 40%, #F6E3B8 100%);
+  min-height: 100vh;
+}
+
+.select-shell {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0 50px;
+}
+
+.resource-header {
+  margin-top: 0;
+}
+
+.resource-header h1 {
+  margin: 0 0 6px;
+  color: var(--dark-brown);
+}
+
+/* ------------------------------------------------------------
+   SECTION + SEAT GRID
+   ------------------------------------------------------------ */
+.resource-section {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 22px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.resource-section h2 {
+  margin: 0 0 14px;
+  font-size: 1.35rem;
+  color: var(--dark-brown);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 14px;
+}
+
+.seat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+  font-family: var(--font-body);
+}
+
+.seat-tile:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(230, 126, 34, 0.5);
+}
+
+.seat-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.seat-type {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.seat-number {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--dark-brown);
+  line-height: 1.1;
+}
+
+.seat-status {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* ---- States ---- */
+.seat-tile.available {
+  border-color: var(--border);
+}
+
+.seat-tile.selected {
+  border-color: var(--primary-orange);
+  background: rgba(244, 196, 48, 0.16);
+  box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.18), var(--shadow-sm);
+}
+
+.seat-tile.selected .seat-status {
+  color: var(--dark-orange);
+}
+
+.seat-tile.occupied {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: rgba(201, 76, 76, 0.06);
+  border-color: rgba(201, 76, 76, 0.35);
+  filter: grayscale(0.6);
+}
+
+.seat-tile.occupied .seat-status {
+  color: var(--danger);
+}
+
+/* Loading state inside the seat area */
+.seat-loading {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 30px 0;
+}
+
+/* ------------------------------------------------------------
+   LEGEND
+   ------------------------------------------------------------ */
+.resource-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: center;
+  margin-top: 8px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+  border: 1px solid var(--border);
+}
+
+.legend-dot.available {
+  background: var(--card);
+}
+
+.legend-dot.selected {
+  background: rgba(244, 196, 48, 0.55);
+  border-color: var(--primary-orange);
+}
+
+.legend-dot.occupied {
+  background: rgba(201, 76, 76, 0.4);
+  border-color: rgba(201, 76, 76, 0.55);
+}
+
+/* ------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .select-shell {
+    padding-top: 26px;
+  }
+
+  .seat-grid {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 10px;
+  }
+
+  .resource-section {
+    padding: 16px;
+  }
+}

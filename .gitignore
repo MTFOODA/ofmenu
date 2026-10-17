@@ -1,0 +1,32 @@
+# Secrets / environment configuration — NEVER commit
+.env
+backend/.env
+frontend-react/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+backend/venv/
+backend/.venv/
+
+# Node / frontend
+node_modules/
+frontend-react/node_modules/
+
+# Build output
+frontend-react/dist/
+
+# Logs & local scratch files
+*.log
+backend/server.log
+backend/server_err.log
+
+# IDE
+.vscode/
+.idea/
+
+# Uploads (user-generated content)
+uploads/

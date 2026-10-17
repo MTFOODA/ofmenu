@@ -1,0 +1,201 @@
+/** ============================================================
+ *  Toast notification styles
+ *  Warm • Modern • Works with light/dark theme + RTL
+ * ============================================================ */
+
+/* ---- Stack: floats above everything, bottom-right (or bottom-left in RTL) -- */
+.toast-stack {
+  position: fixed;
+  bottom: calc(var(--space-5) * 1.5);
+  right: calc(var(--space-5) * 1.5);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  pointer-events: none;
+  gap: var(--space-3);
+}
+
+/* RTL: mirror the stack */
+.toast-stack.toast-stack-rtl {
+  right: auto;
+  left: calc(var(--space-5) * 1.5);
+  align-items: flex-start;
+}
+
+/* ---- Individual toast card ----------------------------------------------- */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100vw - var(--space-8));
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-dark);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  pointer-events: auto;
+  animation: toast-in 0.35s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background tints per type (light + dark modes via CSS variables) */
+.toast-success {
+  --bg: rgba(92, 138, 61, 0.10);
+}
+.toast-error {
+  --bg: rgba(201, 76, 76, 0.10);
+}
+.toast-warning {
+  --bg: rgba(211, 152, 65, 0.10);
+}
+.toast-info {
+  --bg: rgba(230, 126, 34, 0.10);
+}
+
+.toast::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--success);
+  transition: background 0.3s;
+}
+
+.toast-success::before { background: var(--success); }
+.toast-error::before { background: var(--danger); }
+.toast-warning::before { background: var(--warning); }
+.toast-info::before { background: var(--primary-orange); }
+
+/* Dark mode: adjust BG/color of the card */
+[data-theme=\"dark\"] .toast {
+  --bg: rgba(255, 255, 255, 0.06);
+  background: var(--bg);
+  color: var(--text-primary);
+}
+
+/* ---- Icon front ---------------------------------------------------------- */
+.toast-icon {
+  font-weight: 700;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ---- Message ------------------------------------------------------------- */
+.toast-message {
+  flex: 1 1 auto;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ---- Close button -------------------------------------------------------- */
+.toast-close {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+  position: relative;
+  top: 2px;
+}
+.toast-close:hover {
+  opacity: 1;
+}
+
+/* ---- Animations ---------------------------------------------------------- */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Icon entrance animations */
+.toast-icon-bounce {
+  animation: toast-bounce 0.6s ease-out infinite;
+}
+
+.toast-icon-shake {
+  animation: toast-shake 0.5s ease-out;
+}
+
+.toast-icon-pulse {
+  animation: toast-pulse 1.2s ease-out infinite;
+}
+
+.toast-icon-fade {
+  animation: toast-fade 0.8s ease-out;
+}
+
+@keyframes toast-bounce {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-6px); }
+}
+
+@keyframes toast-shake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+}
+
+@keyframes toast-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.15); }
+}
+
+@keyframes toast-fade {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Fade out (for auto-dismiss while hidden, before actual removal) */
+.toast-hidden {
+  animation: toast-out 0.35s ease-in forwards;
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(18px) scale(0.95); }
+}
+
+/* ---- RTL support (text-direction handled by I18nContext) ------------------ */
+[dir=\"rtl\"] .toast {
+  direction: rtl;
+}
+
+.toast-stack.toast-stack-rtl {
+  right: auto;
+  left: 1rem;
+}
+
+.toast:not(.toast-rtl) {
+  direction: ltr;
+}
+
+/* ---- Animation of icon in RTL ------------------------------------------------- */
+[dir=\"rtl\"] .toast-icon-bounce {
+  animation: toast-bounce-rtl 0.6s ease-out infinite;
+}
+
+@keyframes toast-bounce-rtl {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}

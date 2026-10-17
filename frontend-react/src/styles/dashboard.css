@@ -1,0 +1,237 @@
+/* ===========================================================
+   DASHBOARD — Restaurant Dashboard
+   Uses the unified design system from admin.css + css/global.css
+   ============================================================ */
+
+.dashboard-page {
+  background:
+    radial-gradient(circle at top right, rgba(244, 196, 48, 0.14), transparent 45%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), var(--light-background) 60%, rgba(246, 227, 184, 0.5));
+}
+
+/* Quick actions grid — matches admin card style */
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 120px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #111827;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.action-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  border-color: var(--primary-orange, #e67e22);
+  color: var(--dark-orange, #d35400);
+}
+
+.action-icon {
+  font-size: 1.8rem;
+}
+
+.action-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Status pills for orders table */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-pill.PENDING { background: rgba(244, 196, 48, 0.2); color: #7a5b00; }
+.status-pill.ACCEPTED,
+.status-pill.PREPARING,
+.status-pill.IN_PROGRESS { background: rgba(52, 152, 219, 0.18); color: #1a5b8a; }
+.status-pill.READY { background: rgba(230, 126, 34, 0.18); color: #b64a00; }
+.status-pill.COMPLETED { background: rgba(92, 138, 61, 0.18); color: #3d5e2a; }
+.status-pill.CANCELLED,
+.status-pill.REJECTED { background: rgba(201, 76, 76, 0.18); color: #b91c1c; }
+.status-pill.ACTIVE { background: rgba(92, 138, 61, 0.18); color: #3d5e2a; }
+.status-pill.INACTIVE { background: rgba(107, 114, 128, 0.18); color: #4b5563; }
+
+/* Loading spinner */
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(230, 126, 34, 0.2);
+  border-top-color: var(--dark-orange, #d35400);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-state {
+  color: #6b7280;
+  font-weight: 600;
+  padding: 20px 0;
+}
+
+.error-box {
+  background: rgba(201, 76, 76, 0.1);
+  border: 1px solid rgba(201, 76, 76, 0.3);
+  color: #b91c1c;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-weight: 600;
+}
+
+.empty-state {
+  color: #6b7280;
+  text-align: center;
+  padding: 20px;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .quick-actions-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .quick-actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Menu Management container — prevent excessive height */
+#categoryPanel {
+  max-height: none;
+}
+
+#categoryPanel .item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+#categoryPanel .item-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+#categoryPanel .item-grid::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+/* Menu Management — compact item cards */
+#categoryPanel .management-card {
+  padding: 10px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+#categoryPanel .management-card img {
+  height: 100px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+
+#categoryPanel .management-card h4 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+#categoryPanel .management-card p {
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+#categoryPanel .management-card .price {
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+
+#categoryPanel .management-card .card-actions {
+  gap: 6px;
+}
+
+#categoryPanel .management-card .card-actions .btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+/* Order cards spacing */
+.order-card,
+.admin-row.clickable {
+  margin-bottom: 16px;
+}
+
+.order-card:last-child,
+.admin-row.clickable:last-child {
+  margin-bottom: 0;
+}
+
+/* Order details collapse */
+.order-details {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.order-details.expanded {
+  display: block;
+}
+
+.order-details-toggle {
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill, 999px);
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: rgba(74, 44, 26, 0.08);
+  color: var(--dark-brown, #2c1a0e);
+  border: 1px solid rgba(74, 44, 26, 0.15);
+  transition: background 0.15s ease;
+}
+
+.order-details-toggle:hover {
+  background: rgba(74, 44, 26, 0.16);
+}
+
+/* Order container - more curved */
+.order-card {
+  border-radius: 16px;
+  overflow: hidden;
+}
