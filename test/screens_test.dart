@@ -84,7 +84,58 @@ class Demo implements Repository {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+class FirstVisit extends Demo {
+  FirstVisit() : super('customer');
+  String? step = 'password';
+  @override
+  Future<Catalog> load(String? restaurant, String? branch) async {
+    if (step == null) return super.load(restaurant, branch);
+    return Catalog({
+      'me': {'step': step, 'username': 'new user'},
+    });
+  }
+
+  @override
+  Future<void> password(String next) async {
+    step = 'google';
+  }
+
+  @override
+  Future<Data> command(String action, Data input) async {
+    if (action == 'finish_setup') {
+      step = null;
+    }
+    return {};
+  }
+}
+
 void main() {
+  testWidgets('First sign-in requires a new password, Google is optional', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'ar': false});
+    final prefs = await SharedPreferences.getInstance();
+    final repo = FirstVisit();
+    await tester.pumpWidget(
+      BlocProvider(create: (_) => SettingsCubit(prefs), child: OFMenu(repo)),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'test-password-a');
+    await tester.enterText(find.byType(TextFormField).last, 'test-password-b');
+    await tester.ensureVisible(find.text('Save and continue'));
+    await tester.tap(find.text('Save and continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passwords must match'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).last, 'test-password-a');
+    await tester.ensureVisible(find.text('Save and continue'));
+    await tester.tap(find.text('Save and continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Optional Google sign-in'), findsOneWidget);
+    await tester.tap(find.text('Skip and continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('See branches'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   for (final role in [null, 'admin', 'owner', 'branch', 'customer']) {
     for (final width in [360.0, 1260.0]) {
       testWidgets('$role at $width', (tester) async {

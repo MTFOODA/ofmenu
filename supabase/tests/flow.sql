@@ -2,6 +2,23 @@
 insert into auth.users(id,email,email_confirmed_at)
 select ('00000000-0000-0000-0000-00000000000'||n)::uuid,'test'||n||'@example.invalid',now() from generate_series(1,5) n;
 insert into ofmenu.invitations values ('test1@example.invalid','first admin','admin',null);
+set local role authenticated;
+do $$ begin
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+ assert public.ofmenu_api('load')#>>'{me,step}'='password';
+ begin perform public.ofmenu_api('finish_setup');raise exception 'bypass';exception when raise_exception then if sqlerrm<>'complete setup first' then raise;end if;end;
+end $$;
+reset role;
+update auth.users set encrypted_password='mock-auth-change';
+set local role authenticated;
+do $$ begin
+ for n in 1..5 loop
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000'||n,true);
+  assert public.ofmenu_api('load')#>>'{me,step}'='google';
+  perform public.ofmenu_api('finish_setup');
+ end loop;
+end $$;
+reset role;
 set local role service_role;
 do $$ begin assert public.ofmenu_login('first admin') is null; end $$;
 reset role;

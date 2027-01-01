@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../domain/catalog.dart';
 import '../application/controllers.dart';
 import 'shared.dart';
+import 'first_login.dart';
 import 'shopping.dart';
 import 'management.dart';
 import 'orders.dart';
@@ -39,7 +40,7 @@ class _WorkspaceState extends State<Workspace> {
     return BlocConsumer<WorkspaceBloc, ScreenState>(
       listener: (c, s) {
         final data = s.catalog;
-        if (!restored && data != null) {
+        if (!restored && data != null && data.me['step'] == null) {
           restored = true;
           final u = data.me;
           if (u['lang'] != null) {
@@ -89,6 +90,9 @@ class _WorkspaceState extends State<Workspace> {
                     ]),
             ),
           );
+        }
+        if (data.me['step'] != null) {
+          return FirstLogin(data.me.str('step'), data.me.str('username'));
         }
         final customer = data.customer,
             admin = data.role == 'admin',

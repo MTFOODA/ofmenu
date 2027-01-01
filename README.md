@@ -34,7 +34,7 @@ Android test packages use the local debug key by default. For distribution set `
 
 The default build connects to the live project. For development supply both `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...` for a test project. Google OAuth may be hidden with `--dart-define=GOOGLE_AUTH=false`.
 
-Run the SQL suite against a **disposable empty local PostgreSQL database** as a local user able to create roles. It creates Auth and Storage stand-ins, applies both migrations, exercises roles, order prices, reservations, state transitions and archives, then rolls back.
+Run the SQL suite against a **disposable empty local PostgreSQL database** as a local user able to create roles. It creates Auth and Storage stand-ins, applies the migrations, exercises roles, order prices, reservations, state transitions and archives, then rolls back.
 
 ```sh
 psql -X -v ON_ERROR_STOP=1 -d ofmenu_test -f supabase/tests/local.sql
@@ -42,7 +42,7 @@ psql -X -v ON_ERROR_STOP=1 -d ofmenu_test -f supabase/tests/local.sql
 
 ## Operations
 
-On a new Supabase project review and apply the migrations in order and deploy the username function. Keep email confirmations enabled. Provision the first platform administrator with a server-side invitation in `ofmenu.invitations` for their verified email and reserved lowercase username. Customers register once, confirm email and then use username and password. Account roles are assigned to existing verified users by authorized managers. The restaurant owner creates a branch, configures seating, adds categories and items, and sets VAT. Branch users manage availability and progress orders. The customer holds a seat for 15 minutes before checking out. Checkout checks prices again and releases occupied seats on completion or cancellation. The orders page shows the latest 200 accessible orders. Archiving preserves historical records.
+On a new Supabase project review and apply the migrations in order and deploy the username function. Keep email confirmations enabled. Provision the first platform administrator with a server-side invitation in `ofmenu.invitations` for their verified email and reserved lowercase username. Customers register once, confirm email and then use username and password. At first sign-in, each user must choose a different password. A database trigger observes the Auth update. Users then choose whether to link Google and can skip it. Account roles are assigned to existing verified users by authorized managers. The restaurant owner creates a branch, configures seating, adds categories and items, and sets VAT. Branch users manage availability and progress orders. The customer holds a seat for 15 minutes before checking out. Checkout checks prices again and releases occupied seats on completion or cancellation. The orders page shows the latest 200 accessible orders. Archiving preserves historical records.
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the trusted environment used for Supabase Auth configuration. Review `supabase config diff` before any push. Configure redirect URLs per environment. Do not put secrets in Flutter or web assets.
 

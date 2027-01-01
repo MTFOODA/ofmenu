@@ -79,16 +79,13 @@ class Brand extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     textDirection: TextDirection.ltr,
     children: [
-      Container(
-        decoration: BoxDecoration(
-          color: amber,
-          borderRadius: BorderRadius.circular(large ? 20 : 12),
-        ),
-        padding: EdgeInsets.all(large ? 13 : 7),
-        child: Icon(
-          Icons.restaurant_rounded,
-          color: espresso,
-          size: large ? 34 : 22,
+      ClipRRect(
+        borderRadius: BorderRadius.circular(large ? 18 : 11),
+        child: Image.asset(
+          'assets/ofmenu.png',
+          width: large ? 68 : 38,
+          height: large ? 68 : 38,
+          filterQuality: FilterQuality.high,
         ),
       ),
       const SizedBox(width: 10),

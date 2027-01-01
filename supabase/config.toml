@@ -1,4 +1,5 @@
 [auth]
+enable_manual_linking = true
 site_url = "https://ofmenu.mtfooda.workers.dev"
 additional_redirect_urls = ["com.mtfooda.ofmenu://login-callback","https://ofmenu.mtfooda.workers.dev/"]
 
