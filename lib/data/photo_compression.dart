@@ -13,51 +13,45 @@ Future<PreparedPhoto> preparePhoto(Uint8List input) async {
   if (input.isEmpty || input.length > PreparedPhoto.maxInput) {
     throw const FormatException('Invalid photo size');
   }
-  final buffer = await ui.ImmutableBuffer.fromUint8List(input);
-  try {
-    final descriptor = await ui.ImageDescriptor.encoded(buffer);
-    try {
-      final w = descriptor.width, h = descriptor.height;
+  final codec = await ui.instantiateImageCodecWithSize(
+    await ui.ImmutableBuffer.fromUint8List(input),
+    getTargetSize: (w, h) {
       if (w * h > 52000000 || w > 16384 || h > 16384) {
         throw const FormatException('Invalid dimensions');
       }
-      final codec = await descriptor.instantiateCodec(
-        targetWidth: w >= h && w > PreparedPhoto.maxSide
+      return ui.TargetImageSize(
+        width: w >= h && w > PreparedPhoto.maxSide
             ? PreparedPhoto.maxSide
             : null,
-        targetHeight: h > w && h > PreparedPhoto.maxSide
+        height: h > w && h > PreparedPhoto.maxSide
             ? PreparedPhoto.maxSide
             : null,
       );
-      try {
-        if (codec.frameCount != 1) {
-          throw const FormatException('Select a still photo');
-        }
-        final frame = await codec.getNextFrame();
-        final photo = frame.image;
-        try {
-          final data = await photo.toByteData(
-            format: ui.ImageByteFormat.rawStraightRgba,
-          );
-          if (data == null) throw const FormatException('Unreadable photo');
-          final pixels = (
-            width: photo.width,
-            height: photo.height,
-            rgba: Uint8List.sublistView(data),
-          );
-          final bytes = await compute(_encode, pixels);
-          return PreparedPhoto(bytes, input.length);
-        } finally {
-          photo.dispose();
-        }
-      } finally {
-        codec.dispose();
-      }
+    },
+  );
+  try {
+    if (codec.frameCount != 1) {
+      throw const FormatException('Select a still photo');
+    }
+    final frame = await codec.getNextFrame();
+    final photo = frame.image;
+    try {
+      final data = await photo.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      );
+      if (data == null) throw const FormatException('Unreadable photo');
+      final pixels = (
+        width: photo.width,
+        height: photo.height,
+        rgba: Uint8List.sublistView(data),
+      );
+      final bytes = await compute(_encode, pixels);
+      return PreparedPhoto(bytes, input.length);
     } finally {
-      descriptor.dispose();
+      photo.dispose();
     }
   } finally {
-    buffer.dispose();
+    codec.dispose();
   }
 }
 
