@@ -1,0 +1,58 @@
+-- Run only within a disposable test transaction, never against user accounts.
+insert into auth.users(id,email,email_confirmed_at)
+select ('00000000-0000-0000-0000-00000000000'||n)::uuid,'test'||n||'@example.invalid',now() from generate_series(1,5) n;
+insert into ofmenu.invitations values ('test1@example.invalid','first admin','admin',null);
+set local role service_role;
+do $$ begin assert public.ofmenu_login('first admin') is null; end $$;
+reset role;
+set local role authenticated;
+do $test$
+declare rid uuid; bid uuid; cid uuid; iid uuid; sid uuid; oid uuid:=gen_random_uuid(); ctx jsonb; data jsonb;
+begin
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+ assert public.ofmenu_api('load')#>>'{me,username}'='first admin';
+ rid:=(public.ofmenu_api('restaurant','{"ar":"Cafe","en":"Cafe"}')->>'id')::uuid;
+ ctx:=jsonb_build_object('rid',rid);
+ perform public.ofmenu_api('assign',ctx||'{"email":"test2@example.invalid","role":"owner"}'::jsonb);
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+ perform public.ofmenu_api('restaurant',jsonb_build_object('id',rid,'ar','Cafe','en','Cafe','info','{}'::jsonb,'vat',14));
+ bid:=(public.ofmenu_api('branch',ctx||'{"ar":"A","en":"A","code":"A","info":{}}'::jsonb)->>'id')::uuid;
+ ctx:=ctx||jsonb_build_object('bid',bid);
+ perform public.ofmenu_api('assign',ctx||'{"email":"test3@example.invalid","role":"branch"}'::jsonb);
+ cid:=(public.ofmenu_api('category',ctx||'{"ar":"Food","en":"Food","pos":1}'::jsonb)->>'id')::uuid;
+ iid:=(public.ofmenu_api('item',ctx||jsonb_build_object('cid',cid)||'{"ar":"Pie","en":"Pie","price":10,"pos":1,"sizes":[{"ar":"L","price":20}],"extras":[{"ar":"X","price":2}],"minimum":1,"maximum":1,"visible":true,"notes":true}'::jsonb)->>'id')::uuid;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+ perform public.ofmenu_api('layout',ctx||'{"table":3,"chair":2}'::jsonb);
+ sid:=(public.ofmenu_api('load',ctx)#>>'{seats,0,id}')::uuid;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
+ perform public.ofmenu_api('reserve',jsonb_build_object('id',sid));
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',true);
+ begin perform public.ofmenu_api('reserve',jsonb_build_object('id',sid)); raise exception 'duplicate reservation'; exception when raise_exception then if sqlerrm<>'busy' then raise; end if; end;
+ begin perform public.ofmenu_api('assign',ctx||'{"role":"admin","email":"test4@example.invalid"}'::jsonb); raise exception 'escalation'; exception when raise_exception then if sqlerrm<>'denied' then raise; end if; end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
+ data:=jsonb_build_object('id',oid,'seat',sid,'total',50.16,'lines',jsonb_build_array(jsonb_build_object('id',iid,'qty',2,'size',0,'extras',array[0])),
+ 'quote',jsonb_build_array(jsonb_build_object('id',iid)||'{"ar":"Pie","en":"Pie","size":{"ar":"L","price":20},"extras":[{"ar":"X","price":2}],"unit":22,"qty":2,"note":null}'::jsonb));
+ begin perform public.ofmenu_api('checkout',data||'{"total":1}'::jsonb); raise exception 'forged price'; exception when raise_exception then if sqlerrm<>'quote changed' then raise; end if; end;
+ perform public.ofmenu_api('checkout',data);
+ perform public.ofmenu_api('checkout',data);
+ assert jsonb_array_length(public.ofmenu_api('load',ctx)->'orders')=1;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',true);
+ assert public.ofmenu_api('load',ctx)->'orders'='null'::jsonb;
+ begin perform public.ofmenu_api('advance',jsonb_build_object('id',oid,'status','cancelled')); raise exception 'unauthorized cancellation'; exception when raise_exception then if sqlerrm<>'denied' then raise; end if; end;
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+ begin perform public.ofmenu_api('advance',jsonb_build_object('id',oid,'status','ready')); raise exception 'skipped state'; exception when raise_exception then if sqlerrm<>'invalid transition' then raise; end if; end;
+ perform public.ofmenu_api('advance',jsonb_build_object('id',oid,'status',v)) from unnest(array['accepted','preparing','ready','completed']) v;
+ assert public.ofmenu_api('load',ctx)#>>'{seats,0,busy}'='false';
+ assert jsonb_array_length(public.ofmenu_api('load',ctx)#>'{orders,0,timeline}')=5;
+ perform public.ofmenu_api('availability',ctx||jsonb_build_object('id',iid,'available',false));
+ perform public.ofmenu_api('availability',ctx||jsonb_build_object('id',iid,'available',true));
+ perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+ perform public.ofmenu_api('archive',jsonb_build_object('id',rid));
+end $test$;
+reset role;
+do $$ begin
+ assert (select count(*)=1 from ofmenu.customer_order_item_add_ons_history);
+ assert (select count(*)=5 from ofmenu.order_status_history);
+ assert (select count(*)=1 from ofmenu.customer_sessions where completed_at is not null);
+end $$;
+select 'OFMenu flow passed';

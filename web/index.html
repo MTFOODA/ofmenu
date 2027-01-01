@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="description" content="OFMenu • تصفح المنيو واطلب وتابع طلبك من مكانك">
+  <meta name="theme-color" content="#392317">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="OFMenu">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>OFMenu</title>
+  <link rel="manifest" href="manifest.json">
+  <style>body{margin:0;background:#fffaf0;color:#392317}main{height:100vh;display:grid;place-content:center;font:bold 38px Georgia;text-align:center}progress{accent-color:#ae4007;width:140px;margin:18px auto}</style>
+</head>
+<body>
+  <main>OFMenu<progress aria-label="Loading"></progress></main>
+  <script>window.addEventListener('flutter-first-frame',()=>document.querySelector('main')?.remove())</script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

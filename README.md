@@ -1,56 +1,49 @@
-# Restaurant Management System
+# OFMenu
 
-Production-ready restaurant ordering platform built with **Flask (Python) + PostgreSQL** and a **React (Vite)** frontend.
+[Open OFMenu](https://ofmenu.mtfooda.workers.dev) · [Google OAuth setup in Arabic](GOOGLE_OAUTH_AR.md)
 
-## Architecture
+Arabic and English restaurant ordering for Flutter Web, Android, iOS and Windows. The project uses Supabase Auth, PostgreSQL, Storage and a username sign-in Edge Function. No Flask or Node server is required to run Flutter.
 
+## Application structure
+
+- `lib/domain` contains pricing, cart rules, catalog filtering and the repository contract.
+- `lib/application` contains Cubits for the session, preferences and basket. WorkspaceBloc processes commands and refreshes sequentially and polls every 15 seconds.
+- `lib/data` implements the repository with Supabase. Flutter ships only the project URL and publishable key.
+- `lib/presentation` contains role-specific navigation and responsive screens.
+- `supabase/migrations` creates the private `ofmenu` schema, Auth triggers, reservation and checkout transactions, history tables and Storage policies. Tables use RLS with direct access restricted. The authenticated invoker RPC delegates to a private function which enforces account and tenant scope. The username lookup is reserved for the server.
+- `supabase/functions/username-login` exchanges credentials for a session through Supabase Auth. Do not log requests or tokens.
+
+## Run and verify
+
+Use Flutter 3.47.7 and the committed lockfile.
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome
+flutter build web --release --no-web-resources-cdn
+flutter build windows --release
+flutter build apk --release --split-per-abi
+flutter build ios --release --no-codesign
 ```
-React/Vite SPA (only frontend)
-        │  JSON API, session-cookie auth
-        ▼
-Flask backend (API / auth / business logic)
-        │  SQLAlchemy
-        ▼
-PostgreSQL
+
+Build Windows on a Windows host with the Visual Studio C++ desktop workload and plugin symlink support. Keep the entire Release directory together. Windows registers the OFMenu URL scheme for the current user when Google authorization starts. iOS needs macOS, Xcode and an Apple team for distribution. The iOS verification workflow builds without signing.
+
+Android test packages use the local debug key by default. For distribution set `OFMENU_STORE_FILE`, `OFMENU_STORE_PASSWORD`, `OFMENU_KEY_ALIAS` and `OFMENU_KEY_PASSWORD` in the build environment before running `flutter build appbundle --release`. Never commit keystores.
+
+The default build connects to the live project. For development supply both `--dart-define=SUPABASE_URL=...` and `--dart-define=SUPABASE_PUBLISHABLE_KEY=...` for a test project. Google OAuth may be hidden with `--dart-define=GOOGLE_AUTH=false`.
+
+Run the SQL suite against a **disposable empty local PostgreSQL database** as a local user able to create roles. It creates Auth and Storage stand-ins, applies both migrations, exercises roles, order prices, reservations, state transitions and archives, then rolls back.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -d ofmenu_test -f supabase/tests/local.sql
 ```
 
-- **Backend:** Python + Flask + SQLAlchemy + Flask-Migrate (see `backend/`)
-- **Database:** PostgreSQL — the single source of truth for all application data
-- **Frontend:** React 18 SPA built with Vite (`frontend-react/`); it talks to the Flask API exclusively through its API layer (`frontend-react/src/api/`)
-- **No legacy HTML/JS frontend** — Flask serves only the compiled React build (`frontend-react/dist`), the `/uploads` directory, and the JSON API
-- **No localStorage/sessionStorage for application data** — language and theme are per-user, stored server-side
-- **No hardcoded restaurant data**
-- **Passwords:** hashed with Werkzeug (PBKDF2-SHA256); never exposed through APIs or logs
-- **Sessions:** secure HTTP-only cookies; every request is authorized server-side against `restaurant_id`, `branch_id`, and `role`
+## Operations
 
-See [SETUP.md](SETUP.md) for installation and migration instructions.
+On a new Supabase project review and apply the migrations in order and deploy the username function. Keep email confirmations enabled. Provision the first platform administrator with a server-side invitation in `ofmenu.invitations` for their verified email and reserved lowercase username. Customers register once, confirm email and then use username and password. Account roles are assigned to existing verified users by authorized managers. The restaurant owner creates a branch, configures seating, adds categories and items, and sets VAT. Branch users manage availability and progress orders. The customer holds a seat for 15 minutes before checking out. Checkout checks prices again and releases occupied seats on completion or cancellation. The orders page shows the latest 200 accessible orders. Archiving preserves historical records.
 
-## Roles & capabilities
+Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the trusted environment used for Supabase Auth configuration. Review `supabase config diff` before any push. Configure redirect URLs per environment. Do not put secrets in Flutter or web assets.
 
-| Role | Capabilities |
-| ---- | ------------ |
-| Admin (`mohamed`, `omar`) | Create restaurants + primary users, manage administrators |
-| Primary restaurant user | Manage restaurant info, branches, users, master categories/items, VAT, tables, view/manage orders |
-| Branch user | Enable/disable master categories & items for their branch only, manage branch orders |
-| Customer | Register/login, browse restaurants/branches, order from available menus, track order status |
-
-## Application routes (React SPA)
-
-| Area | Routes |
-| ---- | ------ |
-| Public | `/login`, `/register` |
-| Admin | `/admin`, `/admin/restaurants`, `/admin/restaurants/add`, `/admin/restaurants/:id`, `/admin/restaurants/:id/add-user`, `/admin/restaurants/:id/delete`, `/admin/history`, `/admin/history/:id`, `/admin/customers`, `/admin/admins`, `/admin/admins/add`, `/admin/users`, `/admin/orders`, `/admin/info` |
-| Restaurant | `/restaurant`, `/restaurant/menu`, `/restaurant/branches`, `/restaurant/users`, `/restaurant/branch-users`, `/restaurant/account`, `/restaurant/info`, `/restaurant/orders` |
-| Branch | `/branch`, `/branch/orders/new`, `/branch/orders/in-progress`, `/branch/orders/completed`, `/branch/availability`, `/branch/tables`, `/branch/menu-preview`, `/branch/account` |
-| Customer | `/customer`, `/customer/branches`, `/customer/resources`, `/customer/menu`, `/customer/cart`, `/customer/order-success`, `/customer/orders` |
-
-Flask serves the compiled React build with an SPA history fallback, so every application URL works on direct load and refresh. Old pre-React deep links (e.g. `/login/login.html`, `/dashboard/dashboard.html`) redirect straight to their React routes. All API calls and uploaded images are served by Flask on port `5000` with relative same-origin URLs, so the application also works from a mobile device through a VS Code Dev Tunnel: `https://<dev-tunnel>-5000.euw.devtunnels.ms/`.
-
-## Data integrity highlights
-
-- Every table has `id`, timestamps, and audit columns (`created_by`/`updated_by`) where applicable.
-- Items must belong to a category of the same restaurant (validated server-side).
-- Order totals are always computed server-side from current database prices and VAT.
-- Historical orders keep name/price snapshots (`customer_order_items`), so menu changes never alter past orders.
-- Order status lifecycle: `PENDING → ACCEPTED → PREPARING → READY → COMPLETED` (or `CANCELLED`), tracked in `order_status_history`.
-- All sensitive operations are recorded in `audit_logs`.
+After testing, deploy the contents of `build/web` to the configured Cloudflare Worker with `npx wrangler deploy`. The public URL uses the Workers subdomain. Deployments are separate from Git pushes.

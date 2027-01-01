@@ -1,0 +1,13 @@
+[auth]
+site_url = "https://ofmenu.mtfooda.workers.dev"
+additional_redirect_urls = ["com.mtfooda.ofmenu://login-callback","https://ofmenu.mtfooda.workers.dev/"]
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+
+[functions.username-login]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/username-login/index.ts"
