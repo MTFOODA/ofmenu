@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'menu_photo.dart';
 import 'catalog.dart';
 
 abstract interface class Repository {
@@ -22,5 +21,5 @@ abstract interface class Repository {
   Future<void> password(String next);
   Future<Catalog> load(String? restaurant, String? branch, {String? day});
   Future<Data> command(String action, Data input);
-  Future<String> upload(String restaurant, String extension, Uint8List bytes);
+  Future<String> upload(String restaurant, PreparedPhoto photo);
 }

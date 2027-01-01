@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:uuid/uuid.dart';
+import 'package:crypto/crypto.dart';
+
+import '../domain/menu_photo.dart';
 
 import '../domain/catalog.dart';
 import '../domain/repository.dart';
@@ -99,20 +101,28 @@ class SupabaseRepository implements Repository {
   Future<Data> command(String action, Data input) async =>
       await client.rpc('ofmenu_api', params: {'op': action, 'p': input});
   @override
-  Future<String> upload(
-    String restaurant,
-    String extension,
-    Uint8List bytes,
-  ) async {
+  Future<String> upload(String restaurant, PreparedPhoto photo) async {
     final bucket = client.storage.from('menu-images');
-    final path = '$restaurant/${const Uuid().v4()}.$extension';
-    await bucket.uploadBinary(
-      path,
-      bytes,
-      fileOptions: FileOptions(
-        contentType: 'image/${extension == 'jpg' ? 'jpeg' : extension}',
-      ),
-    );
+    // Scope duplicate detection to this restaurant. Retry the same save
+    // without writing a new object or overwriting a different menu entry.
+    final path = '$restaurant/${sha256.convert(photo.bytes)}.webp';
+    try {
+      await bucket.uploadBinary(
+        path,
+        photo.bytes,
+        fileOptions: const FileOptions(
+          contentType: 'image/webp',
+          cacheControl: '31536000',
+        ),
+      );
+    } on StorageException catch (e) {
+      if (e.error != 'Duplicate' &&
+          e.error != 'ResourceAlreadyExists' &&
+          !(e.statusCode == '409' &&
+              e.message.toLowerCase().contains('already exists'))) {
+        rethrow;
+      }
+    }
     return bucket.getPublicUrl(path);
   }
 }

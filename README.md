@@ -17,6 +17,14 @@ Arabic and English restaurant ordering for Flutter Web, Android, iOS and Windows
 
 Use Flutter 3.47.7 and the committed lockfile.
 
+### VS Code on a physical Android phone
+
+Select the connected ARM64 phone in the Flutter status bar. The first launch profile, **OFMenu • Android ARM64 (light)**, also applies to Run above `main()` in `lib`. Its pre-launch tasks resolve locked dependencies from the local cache, build a release APK with unused icon glyphs removed and write Dart symbols to `build/symbols/android-arm64`. The launcher installs that APK. Run `flutter pub get` after checkout and dependency changes to populate the cache.
+
+Use **Release (selected platform)** for other platforms or architectures. Choose **Debug (hot reload)** explicitly for breakpoints and hot reload.
+
+### Command line
+
 ```sh
 flutter pub get
 flutter analyze
@@ -39,6 +47,14 @@ Run the SQL suite against a **disposable empty local PostgreSQL database** as a 
 ```sh
 psql -X -v ON_ERROR_STOP=1 -d ofmenu_test -f supabase/tests/local.sql
 ```
+
+## Menu photos
+
+In **Edit menu**, create or edit an item and choose a still JPG, PNG or WebP file of up to 16 MiB and 52 megapixels. Preview **Still**, **Slow zoom** or **Steam** in the editor. Nothing uploads until the form passes validation and the manager selects Save.
+
+The device resizes the image to at most 960 pixels on the long side and encodes one WebP of at most 256 KiB. Each restaurant uses a separate folder in the public `menu-images` bucket. The filename is derived from the encoded bytes so identical uploads reuse the object. A URL fragment records the selected effect. The menu plays it locally, stops it offscreen and honors reduced motion. Existing image links continue to work.
+
+Only new uploads are converted. Replacing or removing an image updates the menu entry and preserves previous Storage objects, which may still be referenced by other items. A failed database save after a successful upload can leave an unreferenced file.
 
 ## Operations
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/catalog.dart';
+import '../domain/menu_photo.dart';
+import 'dish_photo.dart';
 import '../application/controllers.dart';
 import 'shared.dart';
 
@@ -341,6 +343,8 @@ class _MenuState extends State<Menu> {
               : null;
           return stack([
             title(c.label(item)),
+            if (item.str('image').startsWith('https://'))
+              DishPhoto(MenuPhoto.parse(item.str('image'))),
             if (sizes.isNotEmpty) ...[
               Text(t('الحجم', 'Size')),
               Wrap(
@@ -443,12 +447,9 @@ class _MenuState extends State<Menu> {
           Card(
             child: stack([
               if (e.str('image').startsWith('https://'))
-                Image.network(
-                  e['image'],
-                  height: 164,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.broken_image_outlined),
+                DishPhoto(
+                  MenuPhoto.parse(e.str('image')),
+                  key: ValueKey(e['id']),
                 )
               else
                 Container(

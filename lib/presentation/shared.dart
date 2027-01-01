@@ -82,7 +82,7 @@ class Brand extends StatelessWidget {
       ClipRRect(
         borderRadius: BorderRadius.circular(large ? 18 : 11),
         child: Image.asset(
-          'assets/ofmenu.png',
+          'assets/brand.png',
           width: large ? 68 : 38,
           height: large ? 68 : 38,
           filterQuality: FilterQuality.high,

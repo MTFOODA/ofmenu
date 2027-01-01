@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../domain/catalog.dart';
+import '../domain/menu_photo.dart';
+import '../data/photo_compression.dart';
+import 'dish_photo.dart';
 import 'shared.dart';
 import 'daily_report.dart';
 import 'shopping.dart';
@@ -47,13 +50,11 @@ class Management extends StatelessWidget {
     final items = data.list('items').where((e) => e['rid'] == id).toList();
     final ctx = <String, dynamic>{'rid': id, 'bid': branch};
     Future<void> edit(String type, [Data? existing]) async {
-      final out = await sheet<Data>(
+      final saved = await sheet<bool>(
         c,
         (_) => Editor(type, existing, cats, branches, ctx, c, data.role),
       );
-      if (out == null || !c.mounted) return;
-      final saved = await c.bloc.run(type, out);
-      if (saved && c.mounted) c.toast(t('تم الحفظ', 'Saved'));
+      if (saved == true && c.mounted) c.toast(t('تم الحفظ', 'Saved'));
     }
 
     Widget add(String label, String type) => FilledButton.icon(
@@ -408,6 +409,18 @@ class Management extends StatelessWidget {
   }
 }
 
+Future<PreparedPhoto?> pickMenuPhoto() async {
+  final file = (await FilePicker.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: ['jpg', 'jpeg', 'png', 'webp'],
+  )).firstOrNull;
+  if (file == null) return null;
+  if ((await file.length() ?? 0) > PreparedPhoto.maxInput) {
+    throw const FormatException('File too large');
+  }
+  return preparePhoto(await file.readAsBytes());
+}
+
 class Editor extends StatefulWidget {
   final String type;
   final Data? original;
@@ -415,6 +428,7 @@ class Editor extends StatefulWidget {
   final Data scope;
   final BuildContext parent;
   final String role;
+  final Future<PreparedPhoto?> Function() pickPhoto;
   const Editor(
     this.type,
     this.original,
@@ -423,6 +437,7 @@ class Editor extends StatefulWidget {
     this.scope,
     this.parent,
     this.role, {
+    this.pickPhoto = pickMenuPhoto,
     super.key,
   });
   @override
@@ -432,12 +447,15 @@ class Editor extends StatefulWidget {
 class _EditorState extends State<Editor> {
   final form = GlobalKey<FormState>();
   late final Data input;
-  bool uploading = false;
+  bool processing = false, saving = false;
+  PreparedPhoto? pending;
+  late MenuPhoto photo;
   String error = '';
   @override
   void initState() {
     super.initState();
-    final initial = widget.original ?? {};
+    final initial = widget.original ?? <String, dynamic>{};
+    photo = MenuPhoto.parse(initial.str('image'));
     input = {
       ...widget.scope,
       'en': '',
@@ -463,35 +481,74 @@ class _EditorState extends State<Editor> {
     }
   }
 
-  Future<void> upload() async {
+  Future<void> selectPhoto() async {
     final t = context.t;
     setState(() {
-      uploading = true;
+      processing = true;
       error = '';
     });
     try {
-      final file = (await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['jpg', 'jpeg', 'png', 'webp'],
-      )).firstOrNull;
-      if (file == null) return;
-      if ((await file.length() ?? 4194305) > 4194304) throw ArgumentError();
-      if (!mounted || !widget.parent.mounted) return;
-      final url = await widget.parent.repo.upload(
-        input['rid'],
-        file.extension!.toLowerCase(),
-        await file.readAsBytes(),
-      );
-      if (mounted) input['image'] = url;
+      final prepared = await widget.pickPhoto();
+      if (prepared == null) return;
+      if (mounted) {
+        pending = prepared;
+        photo = MenuPhoto('', photo.motion);
+      }
     } catch (_) {
       if (mounted) {
         error = t(
-          'راجع امتداد الصورة وحجمها حتى ٤ ميجابايت',
-          'Use JPG, PNG or WebP up to 4 MB',
+          'اختار صورة ثابتة JPG أو PNG أو WebP حتى ١٦ ميجابايت و٥٢ ميجابكسل.',
+          'Select a still JPG, PNG or WebP up to 16 MB and 52 megapixels.',
         );
       }
     } finally {
-      if (mounted) setState(() => uploading = false);
+      if (mounted) setState(() => processing = false);
+    }
+  }
+
+  Future<void> save() async {
+    if (processing || saving || !form.currentState!.validate()) return;
+    final t = context.t;
+    if (widget.type == 'item' &&
+        ((input['minimum'] as num) > input['maximum'] ||
+            input['maximum'] > input.rows('extras').length)) {
+      setState(() => error = t('راجع حدود الإضافات', 'Check extras limits'));
+      return;
+    }
+    final parent = widget.parent;
+    if (!parent.mounted) return;
+    final bloc = parent.bloc;
+    setState(() {
+      saving = true;
+      error = '';
+    });
+    try {
+      if (widget.type == 'item') {
+        final image = pending;
+        if (image != null && photo.url.isEmpty) {
+          final url = await parent.repo.upload(input.str('rid'), image);
+          photo = MenuPhoto(url, photo.motion);
+        }
+        input['image'] = photo.available ? photo.value : null;
+      }
+      if (!mounted || bloc.isClosed) return;
+      final saved = await bloc.run(widget.type, input);
+      if (!mounted) return;
+      if (saved) {
+        Navigator.pop(context, true);
+      } else {
+        error = t(
+          'تعذر الحفظ. راجع البيانات والصلاحيات.',
+          'Could not save. Check details and permissions.',
+        );
+      }
+    } catch (_) {
+      error = t(
+        'تعذر الحفظ. راجع الاتصال وحاول تاني.',
+        'Check your connection and try again.',
+      );
+    } finally {
+      if (mounted) setState(() => saving = false);
     }
   }
 
@@ -594,152 +651,189 @@ class _EditorState extends State<Editor> {
       ]);
     }
 
-    return Form(
-      key: form,
-      child: stack([
-        title(switch (type) {
-          'item' => t('تفاصيل الصنف', 'Menu item'),
-          'category' => t('القسم', 'Category'),
-          'layout' => t('توزيع الأماكن', 'Seating'),
-          'restaurant' => t('المطعم', 'Restaurant'),
-          'branch' => t('الفرع', 'Branch'),
-          _ => t('صلاحية الحساب', 'Account role'),
-        }),
-        if (type == 'layout') ...[
-          field('table', t('عدد الطاولات', 'Number of tables'), number: true),
-          field('chair', t('عدد الكراسي', 'Number of chairs'), number: true),
-        ] else if (type == 'assign') ...[
-          Text(
-            t(
-              'الحساب المؤكّد بيتعيّن فورًا. للمستخدم الجديد احجز اسم دخول واطلب منه التسجيل وتأكيد نفس البريد.',
-              'Verified accounts are assigned immediately. New users must register and confirm this email to claim their invitation.',
-            ),
-          ),
-          if (widget.original?['id'] == null) ...[
-            field('email', t('البريد الإلكتروني', 'Email')),
-            field(
-              'username',
-              t(
-                'اسم دخول للمستخدم الجديد (اختياري)',
-                'Reserve username (optional)',
-              ),
-              optional: true,
-            ),
-          ] else
-            Text(input.str('email')),
-          if (widget.role == 'owner') ...[
-            selectField('role', t('الدور', 'Role'), {
-              'branch': t('مسؤول الفرع', 'Branch lead'),
-              'employee': t('موظف الفرع', 'Employee'),
+    return PopScope(
+      canPop: !saving,
+      child: AbsorbPointer(
+        absorbing: saving,
+        child: Form(
+          key: form,
+          child: stack([
+            title(switch (type) {
+              'item' => t('تفاصيل الصنف', 'Menu item'),
+              'category' => t('القسم', 'Category'),
+              'layout' => t('توزيع الأماكن', 'Seating'),
+              'restaurant' => t('المطعم', 'Restaurant'),
+              'branch' => t('الفرع', 'Branch'),
+              _ => t('صلاحية الحساب', 'Account role'),
             }),
-            selectField('bid', t('الفرع', 'Branch'), {
-              for (final e in widget.branches) e.str('id'): c.label(e),
-            }),
-          ],
-        ] else ...[
-          field('ar', t('الاسم بالعربي', 'Arabic name')),
-          field('en', t('الاسم بالإنجليزي', 'English name'), optional: true),
-          if (type == 'branch') field('code', t('كود الفرع', 'Branch code')),
-          if (type == 'restaurant' && widget.role == 'owner')
-            field(
-              'vat',
-              t('نسبة الضريبة %', 'VAT %'),
-              number: true,
-              decimal: true,
-            ),
-          if (type == 'branch' ||
-              (type == 'restaurant' && widget.role == 'owner'))
-            for (final e in {
-              'description': t('الوصف', 'Description (AR)'),
-              'description_en': t('الوصف بالإنجليزي', 'Description (EN)'),
-              'address': t('العنوان', 'Address'),
-              'phone': t('الهاتف', 'Phone'),
-              'whatsapp': 'WhatsApp',
-              'hours': t('ساعات العمل', 'Opening hours'),
-              'maps': 'Google Maps',
-            }.entries)
-              field(e.key, e.value, optional: true, target: input['info']),
-          if (['item', 'category'].contains(type))
-            field('pos', t('ترتيب العرض', 'Display order'), number: true),
-          if (type == 'item') ...[
-            selectField('cid', t('القسم', 'Category'), {
-              for (final e in widget.cats) e.str('id'): c.label(e),
-            }),
-            field(
-              'description',
-              t('الوصف', 'Description (AR)'),
-              optional: true,
-            ),
-            field(
-              'description_en',
-              t('الوصف بالإنجليزي', 'Description (EN)'),
-              optional: true,
-            ),
-            field(
-              'price',
-              t('السعر بالجنيه', 'Price in EGP'),
-              number: true,
-              decimal: true,
-            ),
-            if (input.str('image').startsWith('https://'))
-              Image.network(
-                input['image'],
-                height: 110,
-                errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
-              ),
-            OutlinedButton.icon(
-              onPressed: uploading ? null : upload,
-              icon: const Icon(Icons.image_outlined),
-              label: Text(t('رفع صورة', 'Upload image')),
-            ),
-            for (final e in {
-              'visible': t('إظهار للعميل', 'Visible to customers'),
-              'notes': t('السماح بملاحظات', 'Allow notes'),
-            }.entries)
-              SwitchListTile(
-                value: input[e.key],
-                title: Text(e.value),
-                onChanged: (v) => setState(() => input[e.key] = v),
-              ),
-            options('sizes', t('إضافة حجم', 'Add size')),
-            options('extras', t('إضافة اختيار إضافي', 'Add extra')),
-            if (input.rows('extras').isNotEmpty) ...[
+            if (type == 'layout') ...[
               field(
-                'minimum',
-                t('أقل عدد إضافات', 'Minimum extras'),
+                'table',
+                t('عدد الطاولات', 'Number of tables'),
                 number: true,
               ),
               field(
-                'maximum',
-                t('أقصى عدد إضافات', 'Maximum extras'),
+                'chair',
+                t('عدد الكراسي', 'Number of chairs'),
                 number: true,
               ),
-            ],
-          ],
-        ],
-        if (error.isNotEmpty)
-          Text(error, style: TextStyle(color: Theme.of(c).colorScheme.error)),
-        FilledButton(
-          onPressed: uploading
-              ? null
-              : () {
-                  if (!form.currentState!.validate()) return;
-                  if (type == 'item' &&
-                      ((input['minimum'] as num) > input['maximum'] ||
-                          input['maximum'] > input.rows('extras').length)) {
-                    setState(
-                      () => error = t(
-                        'راجع حدود الإضافات',
-                        'Check extras limits',
+            ] else if (type == 'assign') ...[
+              Text(
+                t(
+                  'الحساب المؤكّد بيتعيّن فورًا. للمستخدم الجديد احجز اسم دخول واطلب منه التسجيل وتأكيد نفس البريد.',
+                  'Verified accounts are assigned immediately. New users must register and confirm this email to claim their invitation.',
+                ),
+              ),
+              if (widget.original?['id'] == null) ...[
+                field('email', t('البريد الإلكتروني', 'Email')),
+                field(
+                  'username',
+                  t(
+                    'اسم دخول للمستخدم الجديد (اختياري)',
+                    'Reserve username (optional)',
+                  ),
+                  optional: true,
+                ),
+              ] else
+                Text(input.str('email')),
+              if (widget.role == 'owner') ...[
+                selectField('role', t('الدور', 'Role'), {
+                  'branch': t('مسؤول الفرع', 'Branch lead'),
+                  'employee': t('موظف الفرع', 'Employee'),
+                }),
+                selectField('bid', t('الفرع', 'Branch'), {
+                  for (final e in widget.branches) e.str('id'): c.label(e),
+                }),
+              ],
+            ] else ...[
+              field('ar', t('الاسم بالعربي', 'Arabic name')),
+              field(
+                'en',
+                t('الاسم بالإنجليزي', 'English name'),
+                optional: true,
+              ),
+              if (type == 'branch')
+                field('code', t('كود الفرع', 'Branch code')),
+              if (type == 'restaurant' && widget.role == 'owner')
+                field(
+                  'vat',
+                  t('نسبة الضريبة %', 'VAT %'),
+                  number: true,
+                  decimal: true,
+                ),
+              if (type == 'branch' ||
+                  (type == 'restaurant' && widget.role == 'owner'))
+                for (final e in {
+                  'description': t('الوصف', 'Description (AR)'),
+                  'description_en': t('الوصف بالإنجليزي', 'Description (EN)'),
+                  'address': t('العنوان', 'Address'),
+                  'phone': t('الهاتف', 'Phone'),
+                  'whatsapp': 'WhatsApp',
+                  'hours': t('ساعات العمل', 'Opening hours'),
+                  'maps': 'Google Maps',
+                }.entries)
+                  field(e.key, e.value, optional: true, target: input['info']),
+              if (['item', 'category'].contains(type))
+                field('pos', t('ترتيب العرض', 'Display order'), number: true),
+              if (type == 'item') ...[
+                selectField('cid', t('القسم', 'Category'), {
+                  for (final e in widget.cats) e.str('id'): c.label(e),
+                }),
+                field(
+                  'description',
+                  t('الوصف', 'Description (AR)'),
+                  optional: true,
+                ),
+                field(
+                  'description_en',
+                  t('الوصف بالإنجليزي', 'Description (EN)'),
+                  optional: true,
+                ),
+                field(
+                  'price',
+                  t('السعر بالجنيه', 'Price in EGP'),
+                  number: true,
+                  decimal: true,
+                ),
+                if (pending != null || photo.available) ...[
+                  DishPhoto(photo, preview: pending?.bytes),
+                  if (pending case final image?)
+                    Text(
+                      'WebP  •  ${(image.originalSize / 1024).ceil()} KB → ${(image.bytes.length / 1024).ceil()} KB',
+                      textDirection: TextDirection.ltr,
+                    ),
+                  MotionChoices(
+                    photo.motion,
+                    (mode) =>
+                        setState(() => photo = MenuPhoto(photo.url, mode)),
+                  ),
+                ],
+                if (processing) const LinearProgressIndicator(),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 4,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: processing ? null : selectPhoto,
+                      icon: const Icon(Icons.image_outlined),
+                      label: Text(
+                        pending != null || photo.available
+                            ? t('تغيير الصورة', 'Change photo')
+                            : t('اختيار صورة', 'Choose photo'),
                       ),
-                    );
-                    return;
-                  }
-                  Navigator.pop(c, input);
-                },
-          child: Text(t('حفظ', 'Save')),
+                    ),
+                    if (pending != null || photo.available)
+                      TextButton.icon(
+                        onPressed: processing
+                            ? null
+                            : () => setState(() {
+                                pending = null;
+                                photo = const MenuPhoto('');
+                              }),
+                        icon: const Icon(Icons.delete_outline),
+                        label: Text(t('إزالة الصورة', 'Remove photo')),
+                      ),
+                  ],
+                ),
+                for (final e in {
+                  'visible': t('إظهار للعميل', 'Visible to customers'),
+                  'notes': t('السماح بملاحظات', 'Allow notes'),
+                }.entries)
+                  SwitchListTile(
+                    value: input[e.key],
+                    title: Text(e.value),
+                    onChanged: (v) => setState(() => input[e.key] = v),
+                  ),
+                options('sizes', t('إضافة حجم', 'Add size')),
+                options('extras', t('إضافة اختيار إضافي', 'Add extra')),
+                if (input.rows('extras').isNotEmpty) ...[
+                  field(
+                    'minimum',
+                    t('أقل عدد إضافات', 'Minimum extras'),
+                    number: true,
+                  ),
+                  field(
+                    'maximum',
+                    t('أقصى عدد إضافات', 'Maximum extras'),
+                    number: true,
+                  ),
+                ],
+              ],
+            ],
+            if (error.isNotEmpty)
+              Text(
+                error,
+                style: TextStyle(color: Theme.of(c).colorScheme.error),
+              ),
+            FilledButton(
+              onPressed: processing || saving ? null : save,
+              child: Text(
+                saving ? t('جارٍ الحفظ…', 'Saving…') : t('حفظ', 'Save'),
+              ),
+            ),
+          ]),
         ),
-      ]),
+      ),
     );
   }
 }

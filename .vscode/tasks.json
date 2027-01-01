@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "OFMenu build ARM64",
+      "dependsOn": "OFMenu resolve cached packages",
+      "type": "shell",
+      "command": "flutter",
+      "args": [
+        "build",
+        "apk",
+        "--release",
+        "--target-platform=android-arm64",
+        "--split-debug-info=build/symbols/android-arm64",
+        "--no-pub"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "clear": true }
+    },
+    {
+      "label": "OFMenu resolve cached packages",
+      "type": "shell",
+      "command": "flutter",
+      "args": ["pub", "get", "--offline", "--enforce-lockfile"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "clear": true }
+    }
+  ]
+}

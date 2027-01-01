@@ -5,7 +5,9 @@ android/.kotlin/
 build/
 coverage/
 .idea/
-.vscode/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
 *.iml
 *.log
 *.jks

@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "OFMenu • Android ARM64 (light)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "templateFor": "lib",
+      "preLaunchTask": "OFMenu build ARM64",
+      "toolArgs": [
+        "--no-pub",
+        "--use-application-binary=build/app/outputs/flutter-apk/app-release.apk"
+      ]
+    },
+    {
+      "name": "OFMenu • Release (selected platform)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "release"
+    },
+    {
+      "name": "OFMenu • Debug (hot reload)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "debug"
+    }
+  ]
+}

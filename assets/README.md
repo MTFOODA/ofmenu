@@ -1,6 +1,6 @@
 # OFMenu artwork
 
-Generated using the built-in ImageGen tool. The original is `assets/ofmenu.png`. The platform launchers and browser icons use resized copies.
+Generated using the built-in ImageGen tool. Flutter bundles only `assets/brand.png`, the same 192 px copy used for the browser icon. The largest in-app logo is 68 logical pixels. The original artwork is available in Git history at `966c259:assets/ofmenu.png`.
 
 ## Generation prompt
 
