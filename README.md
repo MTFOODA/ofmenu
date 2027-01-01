@@ -48,6 +48,14 @@ Run the SQL suite against a **disposable empty local PostgreSQL database** as a 
 psql -X -v ON_ERROR_STOP=1 -d ofmenu_test -f supabase/tests/local.sql
 ```
 
+## Menu editor and manager dashboard
+
+Choose Food or Drinks when creating a category. Use **Add item here** to preselect it. Select any of Small, Medium, Large and Extra large and set each price, or leave sizes off to use a single price. The lowest selected price is the display price. Only selected extras are shown to customers. Free extras cost zero. Categories determine which presets are suggested and custom extras remain editable.
+
+Arabic and English labels accept letters and spaces in their own script. Numeric inputs normalize Arabic digits. Prices support two decimal places. Passwords, login IDs, email addresses, map links and free-form messages have their own input requirements.
+
+The manager dashboard shows the restaurant summary even before a branch exists. Choose a date and branch to review order numbers grouped by status. Awaiting acceptance means pending. In progress includes accepted, preparing and ready for service. Completed and cancelled orders are separate. Branch staff control fulfillment.
+
 ## Menu photos
 
 In **Edit menu**, create or edit an item and choose a still JPG, PNG or WebP file of up to 16 MiB and 52 megapixels. Preview **Still**, **Slow zoom** or **Steam** in the editor. Nothing uploads until the form passes validation and the manager selects Save.

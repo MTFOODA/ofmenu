@@ -6,6 +6,8 @@ import '../domain/menu_photo.dart';
 import '../data/photo_compression.dart';
 import 'dish_photo.dart';
 import 'shared.dart';
+import 'field_input.dart';
+import '../domain/menu_options.dart';
 import 'daily_report.dart';
 import 'shopping.dart';
 
@@ -237,7 +239,30 @@ class Management extends StatelessWidget {
       ]);
     }
     if (page == 'attendance' || (page == 'home' && data.role == 'owner')) {
-      return DailyReport(data, attendance: page == 'attendance');
+      if (page == 'attendance') return DailyReport(data, attendance: true);
+      return stack([
+        title(c.label(r)),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            if (branches.isEmpty)
+              add(t('إنشاء أول فرع', 'Create first branch'), 'branch')
+            else
+              OutlinedButton.icon(
+                onPressed: () => select(id, null, 'branches'),
+                icon: const Icon(Icons.store_outlined),
+                label: Text(t('إدارة الفروع', 'Manage branches')),
+              ),
+            OutlinedButton.icon(
+              onPressed: () => select(id, null, 'catalog'),
+              icon: const Icon(Icons.restaurant_menu),
+              label: Text(t('فتح المنيو', 'Open catalog')),
+            ),
+          ],
+        ),
+        DailyReport(data),
+      ]);
     }
     if (page == 'home') {
       final orders = data.list('orders');
@@ -427,9 +452,17 @@ class Management extends StatelessWidget {
           ],
         ),
       for (final category in cats) ...[
-        if (page == 'catalog')
-          row('category', category)
-        else
+        if (page == 'catalog') ...[
+          row('category', category),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => edit('item', {'cid': category['id']}),
+              icon: const Icon(Icons.add),
+              label: Text(t('إضافة صنف للقسم', 'Add item here')),
+            ),
+          ),
+        ] else
           availability(category),
         for (final item in items.where((i) => i['cid'] == category['id']))
           Padding(
@@ -494,6 +527,7 @@ class _EditorState extends State<Editor> {
       ...widget.scope,
       'en': '',
       'vat': 0,
+      if (widget.type == 'category') 'kind': 'food',
       'pos': 0,
       'minimum': 0,
       'maximum': 0,
@@ -541,16 +575,41 @@ class _EditorState extends State<Editor> {
   }
 
   Future<void> save() async {
-    if (processing || saving || !form.currentState!.validate()) return;
+    if (processing || saving) return;
     final t = context.t;
-    if (widget.type == 'item' &&
-        ((input['minimum'] as num) > input['maximum'] ||
-            input['maximum'] > input.rows('extras').length)) {
-      setState(() => error = t('راجع حدود الإضافات', 'Check extras limits'));
+    FocusManager.instance.primaryFocus?.unfocus();
+    final invalid = form.currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      setState(
+        () => error = t(
+          'راجع الحقول المحددة بالأحمر قبل الحفظ',
+          'Check the highlighted fields before saving',
+        ),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && invalid.first.mounted) {
+          Scrollable.ensureVisible(
+            invalid.first.context,
+            alignment: .22,
+            duration: const Duration(milliseconds: 280),
+          );
+        }
+      });
       return;
     }
+    if (widget.type == 'item' && input.rows('sizes').isNotEmpty) {
+      input['price'] = startingPrice(input.rows('sizes'));
+    }
     final parent = widget.parent;
-    if (!parent.mounted) return;
+    if (!parent.mounted) {
+      setState(
+        () => error = t(
+          'افتح المحرر مرة تانية بعد تحديث البيانات',
+          'Reopen the editor after refreshing the data',
+        ),
+      );
+      return;
+    }
     final bloc = parent.bloc;
     setState(() {
       saving = true;
@@ -572,8 +631,8 @@ class _EditorState extends State<Editor> {
         Navigator.pop(context, true);
       } else {
         error = t(
-          'تعذر الحفظ. راجع البيانات والصلاحيات.',
-          'Could not save. Check details and permissions.',
+          'تعذر الحفظ. تأكد من الاتصال وصلاحية التعديل ثم أعد المحاولة. بياناتك محفوظة هنا.',
+          'Save failed. Check your connection and editing permission, then retry. Your changes are still here.',
         );
       }
     } catch (_) {
@@ -598,25 +657,75 @@ class _EditorState extends State<Editor> {
       bool decimal = false,
     }) {
       final map = target ?? input;
+      final rule = number
+          ? (decimal ? FieldRule.money : FieldRule.integer)
+          : switch (key) {
+              'ar' || 'description' => FieldRule.arabic,
+              'en' || 'description_en' => FieldRule.english,
+              'phone' || 'whatsapp' => FieldRule.phone,
+              'email' => FieldRule.email,
+              'username' => FieldRule.username,
+              'code' => FieldRule.code,
+              'address' => FieldRule.address,
+              'maps' => FieldRule.maps,
+              'hours' => FieldRule.hours,
+              _ => FieldRule.text,
+            };
+      final hint = switch (rule) {
+        FieldRule.arabic => t('حروف عربية فقط', 'Arabic letters only'),
+        FieldRule.english => t('حروف إنجليزية فقط', 'English letters only'),
+        FieldRule.phone => t('من ٧ إلى ١٥ رقم', '7 to 15 digits'),
+        FieldRule.money => t(
+          'رقم حتى منزلتين عشريتين',
+          'Up to two decimal places',
+        ),
+        FieldRule.maps => t('رابط يبدأ بـ https://', 'Use an https:// link'),
+        FieldRule.email => t('أدخل بريدًا صالحًا', 'Enter a valid email'),
+        FieldRule.username => t(
+          'من ٣ إلى ٣٢ حرف إنجليزي أو رقم أو مسافة',
+          'Use 3–32 English letters, digits or spaces',
+        ),
+        _ => null,
+      };
       return TextFormField(
         key: ValueKey((map, key)),
         initialValue: map.str(key),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         keyboardType: number
             ? TextInputType.numberWithOptions(decimal: decimal)
+            : rule == FieldRule.phone
+            ? TextInputType.phone
             : TextInputType.text,
-        decoration: InputDecoration(labelText: label),
+        inputFormatters: [FieldInput(rule)],
+        decoration: InputDecoration(
+          labelText: optional ? label : '$label *',
+          hintText: hint,
+          errorMaxLines: 3,
+        ),
         onChanged: (v) => map[key] = v.trim(),
         validator: (value) {
           final v = value?.trim() ?? '';
-          if (!optional && v.isEmpty) return t('الحقل مطلوب', 'Required');
-          if (number &&
-              !(decimal
-                      ? RegExp(r'^\d{1,8}(\.\d{1,2})?$')
-                      : RegExp(r'^\d{1,5}$'))
-                  .hasMatch(v)) {
-            return t('رقم غير صحيح', 'Invalid number');
+          if (v.isEmpty) {
+            return optional ? null : t('مطلوب • $label', 'Required • $label');
           }
-          map[key] = number ? num.parse(v) : v;
+          if (!rule.valid(v)) {
+            return hint ?? t('قيمة غير صحيحة', 'Invalid value');
+          }
+          if (number) {
+            final n = num.tryParse(v);
+            if (n == null || (decimal ? n > 99999999.99 : n > 99999)) {
+              return t('رقم غير صحيح', 'Invalid number');
+            }
+            if (key == 'vat' && n > 100) {
+              return t('الحد الأقصى ١٠٠', 'Maximum 100');
+            }
+            if (type == 'layout' && n > 500) {
+              return t('الحد الأقصى ٥٠٠', 'Maximum 500');
+            }
+            map[key] = n;
+          } else {
+            map[key] = v;
+          }
           return null;
         },
       );
@@ -624,64 +733,173 @@ class _EditorState extends State<Editor> {
 
     Widget selectField(String key, String label, Map<String, String> options) =>
         DropdownButtonFormField<String>(
-          decoration: InputDecoration(labelText: label),
+          decoration: InputDecoration(labelText: '$label *'),
           initialValue: options.containsKey(input[key]) ? input[key] : null,
           isExpanded: true,
           items: [
             for (final e in options.entries)
               DropdownMenuItem(value: e.key, child: Text(e.value)),
           ],
-          onChanged: (v) => setState(() => input[key] = v),
+          onChanged: (v) => setState(() {
+            input[key] = v;
+            error = '';
+          }),
           validator: (v) =>
               v == null ? t('اختار قيمة', 'Choose a value') : null,
         );
-    Widget options(String key, String label) {
+    final drinks =
+        widget.cats
+            .where((cat) => cat['id'] == input['cid'])
+            .firstOrNull?['kind'] ==
+        'drink';
+    Widget options(String key, List<MenuOption> presets, String heading) {
       final list = input.rows(key);
-      return stack([
-        for (final opt in list)
-          Card(
-            key: ObjectKey(opt),
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: stack([
-                field('ar', t('الاسم بالعربي', 'Arabic name'), target: opt),
-                field(
-                  'en',
-                  t('بالإنجليزي', 'English name'),
-                  target: opt,
-                  optional: true,
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: field(
-                        'price',
-                        t('السعر', 'Price'),
-                        target: opt,
-                        number: true,
-                        decimal: true,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => setState(() {
-                        list.remove(opt);
-                        if (key == 'extras') input['maximum'] = list.length;
-                      }),
-                      icon: const Icon(Icons.delete_outline),
-                    ),
-                  ],
-                ),
-              ]),
+      final isSize = key == 'sizes';
+      void change({Data? remove, MenuOption? add}) => setState(() {
+        final oldLength = list.length;
+        if (remove != null) {
+          list.remove(remove);
+        } else {
+          list.add(<String, dynamic>{
+            'ar': add?.$1 ?? '',
+            'en': add?.$2 ?? '',
+            if (!isSize) 'price': 0,
+          });
+        }
+        if (isSize) {
+          int rank(Data o) {
+            final match = presetFor(o, presets);
+            return match == null ? presets.length : presets.indexOf(match);
+          }
+
+          list.sort((a, b) => rank(a).compareTo(rank(b)));
+        } else {
+          final limit = input['maximum'] as int;
+          input['maximum'] = limit == oldLength
+              ? list.length
+              : limit.clamp(0, list.length);
+          input['minimum'] = (input['minimum'] as int).clamp(
+            0,
+            input['maximum'] as int,
+          );
+        }
+      });
+      Widget chip(MenuOption preset) {
+        final option = list
+            .where((entry) => presetFor(entry, presets) == preset)
+            .firstOrNull;
+        return FilterChip(
+          label: Text(t(preset.$1, preset.$2)),
+          selected: option != null,
+          onSelected: (_) => change(remove: option, add: preset),
+        );
+      }
+
+      Widget priceRow(Data opt) {
+        final preset = presetFor(opt, presets);
+        final name = preset == null
+            ? t('السعر', 'Price')
+            : t(preset.$1, preset.$2);
+        return Row(
+          key: ObjectKey(opt),
+          children: [
+            Expanded(
+              child: field(
+                'price',
+                preset == null
+                    ? name
+                    : t('سعر $name بالجنيه', '$name price in EGP'),
+                target: opt,
+                number: true,
+                decimal: true,
+              ),
             ),
-          ),
-        OutlinedButton.icon(
-          onPressed: () => setState(() {
-            list.add(<String, dynamic>{'price': 0, 'en': ''});
-            if (key == 'extras') input['maximum'] = list.length;
-          }),
-          icon: const Icon(Icons.add),
-          label: Text(label),
+            IconButton(
+              tooltip: t('إزالة', 'Remove'),
+              onPressed: () => change(remove: opt),
+              icon: const Icon(Icons.close),
+            ),
+          ],
+        );
+      }
+
+      Widget limit(String name, String label, int min, int max) =>
+          DropdownButtonFormField<int>(
+            key: ValueKey((name, input[name], max)),
+            initialValue: input[name],
+            decoration: InputDecoration(labelText: label),
+            items: [
+              for (int i = min; i <= max; i++)
+                DropdownMenuItem(value: i, child: Text('$i')),
+            ],
+            onChanged: (v) => setState(() {
+              if (v == null) return;
+              input[name] = v;
+              if (name == 'maximum' && input['minimum'] > v) {
+                input['minimum'] = v;
+              }
+            }),
+          );
+      return panel([
+        Text(heading, style: Theme.of(c).textTheme.titleMedium),
+        Text(
+          isSize
+              ? t(
+                  'اختار المقاسات المتاحة وسعر كل مقاس، أو سيبها فاضية لسعر واحد.',
+                  'Choose sizes and enter their prices, or leave all off for one price.',
+                )
+              : t(
+                  'اختار الإضافات المتاحة. السعر صفر للإضافة المجانية.',
+                  'Choose extras. Leave the price at zero for free extras.',
+                ),
         ),
+        Wrap(
+          spacing: 7,
+          runSpacing: 5,
+          children: [for (final p in presets) chip(p)],
+        ),
+        for (final opt in list)
+          if (presetFor(opt, presets) != null)
+            priceRow(opt)
+          else
+            stack([
+              field('ar', t('الاسم بالعربي', 'Arabic name'), target: opt),
+              field(
+                'en',
+                t('الاسم بالإنجليزي', 'English name'),
+                target: opt,
+                optional: true,
+              ),
+              priceRow(opt),
+            ]),
+        if (isSize && list.isEmpty)
+          field(
+            'price',
+            t('السعر بالجنيه', 'Price in EGP'),
+            number: true,
+            decimal: true,
+          ),
+        if (!isSize) ...[
+          OutlinedButton.icon(
+            onPressed: () => change(),
+            icon: const Icon(Icons.add),
+            label: Text(t('إضافة مخصصة', 'Custom extra')),
+          ),
+          if (list.isNotEmpty) ...[
+            limit(
+              'maximum',
+              t('أقصى عدد إضافات', 'Maximum extras'),
+              0,
+              list.length,
+            ),
+            limit(
+              'minimum',
+              t('أقل عدد إضافات', 'Minimum extras'),
+              0,
+              input['maximum'],
+            ),
+          ],
+        ],
       ]);
     }
 
@@ -691,6 +909,9 @@ class _EditorState extends State<Editor> {
         absorbing: saving,
         child: Form(
           key: form,
+          onChanged: () {
+            if (error.isNotEmpty) setState(() => error = '');
+          },
           child: stack([
             title(switch (type) {
               'item' => t('تفاصيل الصنف', 'Menu item'),
@@ -700,6 +921,12 @@ class _EditorState extends State<Editor> {
               'branch' => t('الفرع', 'Branch'),
               _ => t('صلاحية الحساب', 'Account role'),
             }),
+            Text(
+              t(
+                'الحقول المميزة بعلامة * مطلوبة',
+                'Fields marked * are required',
+              ),
+            ),
             if (type == 'layout') ...[
               field(
                 'table',
@@ -746,6 +973,11 @@ class _EditorState extends State<Editor> {
                 t('الاسم بالإنجليزي', 'English name'),
                 optional: true,
               ),
+              if (type == 'category')
+                selectField('kind', t('نوع القسم', 'Category type'), {
+                  'food': t('أكل', 'Food'),
+                  'drink': t('مشروبات', 'Drinks'),
+                }),
               if (type == 'branch')
                 field('code', t('كود الفرع', 'Branch code')),
               if (type == 'restaurant' && widget.role == 'owner')
@@ -788,11 +1020,17 @@ class _EditorState extends State<Editor> {
                   t('الوصف بالإنجليزي', 'Description (EN)'),
                   optional: true,
                 ),
-                field(
-                  'price',
-                  t('السعر بالجنيه', 'Price in EGP'),
-                  number: true,
-                  decimal: true,
+                options(
+                  'sizes',
+                  sizes,
+                  t('المقاسات والأسعار', 'Sizes and prices'),
+                ),
+                options(
+                  'extras',
+                  drinks ? drinkExtras : foodExtras,
+                  drinks
+                      ? t('إضافات المشروبات', 'Drink extras')
+                      : t('الصوصات وإضافات الأكل', 'Sauces and food extras'),
                 ),
                 if (pending != null || photo.available) ...[
                   DishPhoto(photo, preview: pending?.bytes),
@@ -843,20 +1081,6 @@ class _EditorState extends State<Editor> {
                     title: Text(e.value),
                     onChanged: (v) => setState(() => input[e.key] = v),
                   ),
-                options('sizes', t('إضافة حجم', 'Add size')),
-                options('extras', t('إضافة اختيار إضافي', 'Add extra')),
-                if (input.rows('extras').isNotEmpty) ...[
-                  field(
-                    'minimum',
-                    t('أقل عدد إضافات', 'Minimum extras'),
-                    number: true,
-                  ),
-                  field(
-                    'maximum',
-                    t('أقصى عدد إضافات', 'Maximum extras'),
-                    number: true,
-                  ),
-                ],
               ],
             ],
             if (error.isNotEmpty)

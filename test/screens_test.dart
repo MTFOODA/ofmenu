@@ -50,11 +50,14 @@ class Demo implements Repository {
         'bid': 'b',
         'ar': 'الفرع',
         'en': 'Cairo',
-        'orders': 4,
+        'orders': 5,
+        'waiting': 1,
+        'in_progress': 1,
+        'waiting_numbers': [4],
+        'progress_numbers': [5],
         'completed': 2,
         'completed_numbers': [1, 2],
         'cancelled_numbers': [3],
-        'open_numbers': [4],
         'cancelled': 1,
         'sales': 110,
         'cost': 50,
@@ -414,12 +417,17 @@ void main() {
             _ => ['Branch orders'],
           };
           if (role == 'owner') {
-            expect(find.textContaining('60.00'), findsOneWidget);
+            expect(find.text('Profit   60.00 EGP'), findsOneWidget);
+            expect(find.text('60.00 EGP'), findsOneWidget);
+            expect(find.text('Awaiting acceptance'), findsNWidgets(2));
+            expect(find.text('In progress'), findsNWidgets(2));
             await tester.ensureVisible(find.text('Order numbers'));
             await tester.tap(find.text('Order numbers'));
             await tester.pumpAndSettle();
             expect(find.text('#1 · #2'), findsOneWidget);
             expect(find.text('#3'), findsOneWidget);
+            expect(find.text('#4'), findsOneWidget);
+            expect(find.text('#5'), findsOneWidget);
           }
           expect(find.widgetWithText(ListTile, 'Customers'), findsNothing);
           expect(find.text('Activity'), findsNothing);

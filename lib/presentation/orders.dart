@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/catalog.dart';
 import 'shared.dart';
+import 'field_input.dart';
 import 'order_tracking.dart';
 import 'shopping.dart';
 
@@ -42,7 +43,7 @@ class _OrderState extends State<Orders> {
                       ? o['status'] == 'pending'
                       : group == 'active'
                       ? openOrder(o) && o['status'] != 'pending'
-                      : !openOrder(o))) &&
+                      : o['status'] == group)) &&
               '${o['number']} ${location(o)}'.toLowerCase().contains(query),
         )
         .toList();
@@ -68,6 +69,7 @@ class _OrderState extends State<Orders> {
                 ),
               ),
               initialValue: '15',
+              inputFormatters: const [FieldInput(FieldRule.integer)],
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (v) {
                 final n = int.tryParse(v ?? '') ?? 0;
@@ -133,9 +135,11 @@ class _OrderState extends State<Orders> {
           children: [
             for (final e in {
               'all': t('الكل', 'All'),
-              if (!d.customer) 'pending': t('جديد', 'New'),
+              if (!d.customer)
+                'pending': t('بانتظار القبول', 'Awaiting acceptance'),
               if (!d.customer) 'active': t('قيد التنفيذ', 'In progress'),
-              if (!d.customer) 'closed': t('منتهي', 'Closed'),
+              if (!d.customer) 'completed': t('تم التسليم', 'Delivered'),
+              if (!d.customer) 'cancelled': t('ملغي', 'Cancelled'),
             }.entries)
               ChoiceChip(
                 label: Text(e.value),

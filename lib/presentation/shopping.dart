@@ -7,6 +7,7 @@ import 'dish_photo.dart';
 import 'discovery.dart';
 import '../application/controllers.dart';
 import 'shared.dart';
+import '../domain/menu_options.dart';
 
 class Shopping extends StatelessWidget {
   final Catalog data;
@@ -413,7 +414,7 @@ class _MenuState extends State<Menu> {
                           c.cash(
                             e.rows('sizes').isEmpty
                                 ? e['price']
-                                : e.rows('sizes').first['price'],
+                                : startingPrice(e.rows('sizes')),
                           ),
                           style: const TextStyle(
                             fontSize: 18,

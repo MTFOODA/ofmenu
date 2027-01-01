@@ -16,7 +16,7 @@ begin
  assert not (d#>'{restaurants,0}') ?| array['info','vat','orders','people','branches'];
  perform pg_temp.denied('branch',jsonb_build_object('rid',r));
  perform pg_temp.denied('assign',jsonb_build_object('rid',r,'role','admin','email','test5@example.invalid'));
- perform public.ofmenu_api('restaurant',jsonb_build_object('id',r,'ar','New','en','New','vat',99));
+ perform public.ofmenu_api('restaurant',jsonb_build_object('id',r,'ar','جديد','en','New','vat',99));
  perform public.ofmenu_api('assign',jsonb_build_object('rid',r,'role','owner','email','new@example.invalid','username','new manager'));
  d:=public.ofmenu_api('load');
  assert d#>>'{restaurants,0,pending,0,username}'='new manager';
@@ -27,7 +27,7 @@ begin
  assert not d ? 'orders';
  assert (d#>>'{restaurants,0,vat}')::numeric=14;
  b:=(d#>>'{branches,0,id}')::uuid;
- b2:=(public.ofmenu_api('branch',jsonb_build_object('rid',r,'ar','B','en','B','code','B','info','{}'::jsonb))->>'id')::uuid;
+ b2:=(public.ofmenu_api('branch',jsonb_build_object('rid',r,'ar','ب','en','B','code','B','info','{}'::jsonb))->>'id')::uuid;
  ctx:=jsonb_build_object('rid',r,'bid',b);
  perform public.ofmenu_api('assign',jsonb_build_object('rid',r,'bid',b2,'role','branch','email','test5@example.invalid'));
  perform pg_temp.denied('layout',ctx);

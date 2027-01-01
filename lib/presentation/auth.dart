@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'shared.dart';
+import 'field_input.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -73,6 +74,12 @@ class _AuthState extends State<AuthPage> {
     ) => TextFormField(
       key: ValueKey(index),
       controller: fields[index],
+      inputFormatters: [
+        if (index == 2) const FieldInput(FieldRule.person),
+        if (index == 3) const FieldInput(FieldRule.phone),
+        if (index == 0) const FieldInput(FieldRule.email),
+        if (index == 4) const FieldInput(FieldRule.username),
+      ],
       keyboardType: type,
       obscureText: index == 1 && hide,
       textInputAction: index == 1 ? TextInputAction.done : TextInputAction.next,
@@ -103,13 +110,22 @@ class _AuthState extends State<AuthPage> {
       validator: (v) {
         final value = v?.trim() ?? '';
         if (value.isEmpty) return t('مطلوب', 'Required');
+        if (index == 2 && !FieldRule.person.valid(value)) {
+          return t(
+            'حروف عربية أو إنجليزية فقط',
+            'Use Arabic or English letters',
+          );
+        }
+        if (index == 3 && !FieldRule.phone.valid(value)) {
+          return t('من ٧ إلى ١٥ رقم', '7 to 15 digits');
+        }
         if (index == 4 && !RegExp(r'^[a-zA-Z0-9_ ]{3,32}$').hasMatch(value)) {
           return t(
             '٣ إلى ٣٢ حرف إنجليزي أو رقم أو _',
             'Use 3–32 letters, digits or _',
           );
         }
-        if (index == 0 && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(value)) {
+        if (index == 0 && !FieldRule.email.valid(value)) {
           return t('بريد غير صحيح', 'Invalid email');
         }
         if (index == 1 && register && value.length < 8) {

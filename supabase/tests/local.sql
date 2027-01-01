@@ -16,5 +16,6 @@ create table storage.objects(name text,bucket_id text);
 \ir ../migrations/20270101153321_first_login.sql
 \ir ../migrations/20270101161038_branch_access_and_reporting.sql
 \ir ../migrations/20270101173026_order_tracking_and_branch_dashboards.sql
+\ir ../migrations/20270101181649_menu_options_and_manager_dashboard.sql
 \ir flow.sql
 rollback;

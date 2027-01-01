@@ -5,6 +5,7 @@ import '../domain/catalog.dart';
 import '../domain/access.dart';
 import '../application/controllers.dart';
 import 'shared.dart';
+import 'field_input.dart';
 import 'first_login.dart';
 import 'discovery.dart';
 import 'order_tracking.dart';
@@ -207,6 +208,8 @@ class _WorkspaceState extends State<Workspace> {
                         : Icons.space_dashboard_outlined,
                     customer
                         ? t('المطاعم', 'Restaurants')
+                        : data.role == 'owner'
+                        ? t('لوحة مدير المطعم', 'Manager dashboard')
                         : t('الرئيسية', 'Overview'),
                   ),
                   (
@@ -503,20 +506,37 @@ class _AccountState extends State<Account> {
         ),
       TextFormField(
         initialValue: name,
+        inputFormatters: const [FieldInput(FieldRule.person)],
         onChanged: (v) => name = v,
         decoration: InputDecoration(labelText: t('الاسم', 'Name')),
       ),
       TextFormField(
         initialValue: phone,
+        keyboardType: TextInputType.phone,
+        inputFormatters: const [FieldInput(FieldRule.phone)],
         onChanged: (v) => phone = v,
         decoration: InputDecoration(labelText: t('الموبايل', 'Phone')),
       ),
       FilledButton(
         onPressed: () async {
-          if (name.trim().isEmpty) return;
+          if (!FieldRule.person.valid(name.trim())) {
+            c.toast(
+              t(
+                'أدخل الاسم بحروف عربية أو إنجليزية فقط',
+                'Enter your name in Arabic or English letters',
+              ),
+            );
+            return;
+          }
+          if (phone.trim().isNotEmpty && !FieldRule.phone.valid(phone.trim())) {
+            c.toast(
+              t('رقم الموبايل من ٧ إلى ١٥ رقم', 'Use 7 to 15 phone digits'),
+            );
+            return;
+          }
           final ok = await c.bloc.run('profile', {
             'name': name.trim(),
-            'phone': phone,
+            'phone': phone.trim(),
           });
           if (ok && c.mounted) c.toast(t('تم الحفظ', 'Saved'));
         },

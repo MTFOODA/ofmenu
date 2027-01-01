@@ -3,12 +3,21 @@ import 'package:flutter/material.dart';
 import '../application/controllers.dart';
 import '../domain/catalog.dart';
 import 'shared.dart';
+import 'field_input.dart';
 
-class DailyReport extends StatelessWidget {
+class DailyReport extends StatefulWidget {
   final Catalog data;
   final bool attendance;
   const DailyReport(this.data, {super.key, this.attendance = false});
 
+  @override
+  State<DailyReport> createState() => _DailyReportState();
+}
+
+class _DailyReportState extends State<DailyReport> {
+  String? branch;
+  Catalog get data => widget.data;
+  bool get attendance => widget.attendance;
   @override
   Widget build(BuildContext c) {
     final t = c.t;
@@ -17,8 +26,12 @@ class DailyReport extends StatelessWidget {
         DateUtils.dateOnly(DateTime.now());
     final date = DateTime.tryParse(data.data.str('day')) ?? today;
     final rows = data.list(attendance ? 'attendance' : 'summary');
+    final selected = rows.any((e) => e['bid'] == branch) ? branch : null;
+    final visible = rows.where((e) => selected == null || e['bid'] == selected);
+    final completeCosts =
+        rows.isNotEmpty && rows.every((r) => r['profit'] != null);
     num sum(String field) =>
-        rows.fold<num>(0, (total, row) => total + (row[field] as num));
+        rows.fold<num>(0, (total, row) => total + (row[field] as num? ?? 0));
     void change(DateTime value) {
       c.bloc.add(
         SelectDay(
@@ -86,29 +99,55 @@ class DailyReport extends StatelessWidget {
           ),
         for (final person in rows) attendanceRow(c, person),
       ] else ...[
-        if (rows.isNotEmpty)
-          panel([
-            title(t('ملخص المطعم', 'Restaurant summary')),
-            Wrap(
-              spacing: 22,
-              runSpacing: 10,
-              children: [
-                for (final e in {
-                  'orders': t('الطلبات', 'Orders'),
-                  'completed': t('مكتمل', 'Completed'),
-                  'cancelled': t('ملغي', 'Cancelled'),
-                }.entries)
-                  Column(children: [title('${sum(e.key)}'), Text(e.value)]),
+        panel([
+          title(t('ملخص المطعم', 'Restaurant summary')),
+          Wrap(
+            spacing: 22,
+            runSpacing: 10,
+            children: [
+              for (final e in {
+                'orders': t('الطلبات', 'Orders'),
+                'waiting': t('بانتظار القبول', 'Awaiting acceptance'),
+                'in_progress': t('قيد التنفيذ', 'In progress'),
+                'completed': t('مكتمل', 'Completed'),
+                'cancelled': t('ملغي', 'Cancelled'),
+              }.entries)
+                Column(children: [title('${sum(e.key)}'), Text(e.value)]),
+              if (completeCosts)
                 Column(
                   children: [
-                    title(c.cash(sum('sales'))),
-                    Text(t('المبيعات قبل الضريبة', 'Pre-tax sales')),
+                    title(c.cash(sum('profit'))),
+                    Text(t('صافي الربح', 'Net profit')),
                   ],
                 ),
-              ],
-            ),
-          ]),
-        title(t('أداء الفروع', 'Branch performance')),
+              Column(
+                children: [
+                  title(c.cash(sum('sales'))),
+                  Text(t('المبيعات قبل الضريبة', 'Pre-tax sales')),
+                ],
+              ),
+            ],
+          ),
+        ]),
+        title(t('طلبات وأداء الفروع', 'Branch orders and performance')),
+        if (rows.length > 1)
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              ChoiceChip(
+                label: Text(t('كل الفروع', 'All branches')),
+                selected: selected == null,
+                onSelected: (_) => setState(() => branch = null),
+              ),
+              for (final row in rows)
+                ChoiceChip(
+                  label: Text(c.label(row)),
+                  selected: selected == row['bid'],
+                  onSelected: (_) => setState(() => branch = row['bid']),
+                ),
+            ],
+          ),
         Text(
           t(
             'حسب يوم إنشاء الطلب. المكسب يساوي مبيعات الطلبات المكتملة قبل الضريبة ناقص التكلفة المسجلة للفرع.',
@@ -120,7 +159,7 @@ class DailyReport extends StatelessWidget {
             c,
             t('أضف فرعًا لعرض تقاريره', 'Create a branch to see its reports'),
           ),
-        tiles([for (final row in rows) branchRow(c, row)], width: 355),
+        tiles([for (final row in visible) branchRow(c, row)], width: 355),
       ],
     ]);
   }
@@ -166,7 +205,8 @@ class DailyReport extends StatelessWidget {
       t('عملاء', 'Customers'): row['customers'] ?? 0,
       t('مكتمل', 'Completed'): row['completed'],
       t('ملغي', 'Cancelled'): row['cancelled'],
-      t('مفتوح', 'Open'): row['orders'] - row['completed'] - row['cancelled'],
+      t('بانتظار القبول', 'Awaiting acceptance'): row['waiting'] ?? 0,
+      t('قيد التنفيذ', 'In progress'): row['in_progress'] ?? 0,
     };
     return panel([
       Row(
@@ -197,7 +237,8 @@ class DailyReport extends StatelessWidget {
             for (final entry in {
               'completed_numbers': t('مكتمل', 'Completed'),
               'cancelled_numbers': t('ملغي', 'Cancelled'),
-              'open_numbers': t('مفتوح', 'Open'),
+              'waiting_numbers': t('بانتظار القبول', 'Awaiting acceptance'),
+              'progress_numbers': t('قيد التنفيذ', 'In progress'),
             }.entries)
               if (row[entry.key] != null)
                 ListTile(
@@ -256,6 +297,7 @@ class DailyReport extends StatelessWidget {
           Text('$day'),
           TextFormField(
             initialValue: value,
+            inputFormatters: const [FieldInput(FieldRule.money)],
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: t(
