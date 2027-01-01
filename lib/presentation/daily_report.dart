@@ -17,6 +17,8 @@ class DailyReport extends StatelessWidget {
         DateUtils.dateOnly(DateTime.now());
     final date = DateTime.tryParse(data.data.str('day')) ?? today;
     final rows = data.list(attendance ? 'attendance' : 'summary');
+    num sum(String field) =>
+        rows.fold<num>(0, (total, row) => total + (row[field] as num));
     void change(DateTime value) {
       c.bloc.add(
         SelectDay(
@@ -84,6 +86,28 @@ class DailyReport extends StatelessWidget {
           ),
         for (final person in rows) attendanceRow(c, person),
       ] else ...[
+        if (rows.isNotEmpty)
+          panel([
+            title(t('ملخص المطعم', 'Restaurant summary')),
+            Wrap(
+              spacing: 22,
+              runSpacing: 10,
+              children: [
+                for (final e in {
+                  'orders': t('الطلبات', 'Orders'),
+                  'completed': t('مكتمل', 'Completed'),
+                  'cancelled': t('ملغي', 'Cancelled'),
+                }.entries)
+                  Column(children: [title('${sum(e.key)}'), Text(e.value)]),
+                Column(
+                  children: [
+                    title(c.cash(sum('sales'))),
+                    Text(t('المبيعات قبل الضريبة', 'Pre-tax sales')),
+                  ],
+                ),
+              ],
+            ),
+          ]),
         title(t('أداء الفروع', 'Branch performance')),
         Text(
           t(
@@ -139,6 +163,7 @@ class DailyReport extends StatelessWidget {
     final t = c.t, profit = row['profit'] as num?;
     final metrics = <String, int>{
       t('الطلبات', 'Orders'): row['orders'],
+      t('عملاء', 'Customers'): row['customers'] ?? 0,
       t('مكتمل', 'Completed'): row['completed'],
       t('ملغي', 'Cancelled'): row['cancelled'],
       t('مفتوح', 'Open'): row['orders'] - row['completed'] - row['cancelled'],

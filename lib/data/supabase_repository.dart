@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:crypto/crypto.dart';
@@ -8,9 +10,40 @@ import '../domain/catalog.dart';
 import '../domain/repository.dart';
 import 'protocol.dart' if (dart.library.io) 'protocol_io.dart';
 
-class SupabaseRepository implements Repository {
+class SupabaseRepository implements Repository, OrderSignals {
   final SupabaseClient client;
   SupabaseRepository(this.client);
+  @override
+  Stream<void> watchOrders() {
+    final uid = userId;
+    if (uid == null) return const Stream.empty();
+    final channel = client.channel('orders-$uid');
+    late final StreamController<void> updates;
+    updates = StreamController<void>(
+      onListen: () {
+        channel
+            .onPostgresChanges(
+              event: PostgresChangeEvent.all,
+              schema: 'public',
+              table: 'ofmenu_order_signals',
+              filter: PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'recipient',
+                value: uid,
+              ),
+              callback: (_) {
+                if (updates.hasListener) updates.add(null);
+              },
+            )
+            .subscribe();
+      },
+      onCancel: () async {
+        await client.removeChannel(channel);
+      },
+    );
+    return updates.stream;
+  }
+
   @override
   String? get userId => client.auth.currentUser?.id;
   @override

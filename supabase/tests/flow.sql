@@ -25,7 +25,7 @@ do $$ begin assert public.ofmenu_login('first admin') is null; end $$;
 reset role;
 set local role authenticated;
 do $test$
-declare rid uuid; bid uuid; cid uuid; iid uuid; sid uuid; oid uuid:=gen_random_uuid(); ctx jsonb; data jsonb;
+declare rid uuid; bid uuid; cid uuid; iid uuid; sid uuid; chair uuid; oid uuid:=gen_random_uuid(); ctx jsonb; data jsonb;
 begin
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
  assert public.ofmenu_api('load')#>>'{me,username}'='first admin';
@@ -41,16 +41,25 @@ begin
  iid:=(public.ofmenu_api('item',ctx||jsonb_build_object('cid',cid)||'{"ar":"Pie","en":"Pie","price":10,"pos":1,"sizes":[{"ar":"L","price":20}],"extras":[{"ar":"X","price":2}],"minimum":1,"maximum":1,"visible":true,"notes":true}'::jsonb)->>'id')::uuid;
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
  perform public.ofmenu_api('layout',ctx||'{"table":3,"chair":2}'::jsonb);
- sid:=(public.ofmenu_api('load',ctx)#>>'{seats,0,id}')::uuid;
+ select (e->>'id')::uuid into strict sid from jsonb_array_elements(public.ofmenu_api('load',ctx)->'seats') e where e->>'kind'='table' and e->>'number'='1';
+ select (e->>'id')::uuid into strict chair from jsonb_array_elements(public.ofmenu_api('load',ctx)->'seats') e where e->>'kind'='chair' and e->>'number'='1';
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
+ assert not public.ofmenu_api('load',ctx) ?| array['items','categories','hidden'];
+ assert jsonb_array_length(public.ofmenu_api('load',ctx)->'seats')=3;
+ begin perform public.ofmenu_api('reserve',jsonb_build_object('id',chair)); raise exception 'chair accepted'; exception when raise_exception then if sqlerrm<>'denied' then raise; end if; end;
  perform public.ofmenu_api('reserve',jsonb_build_object('id',sid));
+ assert jsonb_array_length(public.ofmenu_api('load',ctx)->'items')=1;
+ assert not public.ofmenu_api('load',ctx||jsonb_build_object('bid',gen_random_uuid())) ? 'items';
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',true);
+ assert not public.ofmenu_api('load',ctx) ? 'items';
  begin perform public.ofmenu_api('reserve',jsonb_build_object('id',sid)); raise exception 'duplicate reservation'; exception when raise_exception then if sqlerrm<>'busy' then raise; end if; end;
  begin perform public.ofmenu_api('assign',ctx||'{"role":"admin","email":"test4@example.invalid"}'::jsonb); raise exception 'escalation'; exception when raise_exception then if sqlerrm<>'denied' then raise; end if; end;
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',true);
  data:=jsonb_build_object('id',oid,'seat',sid,'total',50.16,'lines',jsonb_build_array(jsonb_build_object('id',iid,'qty',2,'size',0,'extras',array[0])),
  'quote',jsonb_build_array(jsonb_build_object('id',iid)||'{"ar":"Pie","en":"Pie","size":{"ar":"L","price":20},"extras":[{"ar":"X","price":2}],"unit":22,"qty":2,"note":null}'::jsonb));
  begin perform public.ofmenu_api('checkout',data||'{"total":1}'::jsonb); raise exception 'forged price'; exception when raise_exception then if sqlerrm<>'quote changed' then raise; end if; end;
+ begin perform public.ofmenu_api('checkout',data||jsonb_build_object('bid',gen_random_uuid())); raise exception 'wrong branch'; exception when raise_exception then if sqlerrm<>'denied' then raise; end if; end;
+ data:=data||jsonb_build_object('bid',bid);
  perform public.ofmenu_api('checkout',data);
  perform public.ofmenu_api('checkout',data);
  assert jsonb_array_length(public.ofmenu_api('load',ctx)->'orders')=1;

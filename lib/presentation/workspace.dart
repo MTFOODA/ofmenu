@@ -6,6 +6,8 @@ import '../domain/access.dart';
 import '../application/controllers.dart';
 import 'shared.dart';
 import 'first_login.dart';
+import 'discovery.dart';
+import 'order_tracking.dart';
 import 'shopping.dart';
 import 'management.dart';
 import 'orders.dart';
@@ -20,6 +22,7 @@ class _WorkspaceState extends State<Workspace> {
   String page = 'home';
   String? rid, bid, seat;
   String? identity;
+  Map<String, Data>? previousOrders;
   void go(String next) => setState(() => page = next);
   void scope(
     String? restaurant,
@@ -48,6 +51,7 @@ class _WorkspaceState extends State<Workspace> {
             c.cart.clear();
           }
           identity = '${data.role}/${data.me['rid']}/${data.me['bid']}';
+          previousOrders = null;
           page = 'home';
           seat = null;
           final u = data.me;
@@ -61,6 +65,81 @@ class _WorkspaceState extends State<Workspace> {
           bid = u['bid'];
           if (data.customer && data.list('orders').any(openOrder)) {
             page = 'orders';
+          }
+        }
+        if (data != null &&
+            !s.busy &&
+            s.failure == null &&
+            data.me['step'] == null) {
+          final previous = previousOrders;
+          final all = data.list('orders');
+          previousOrders = {for (final o in all) o.str('id'): o};
+          if (previous != null) {
+            for (final o in all) {
+              final old = previous[o.str('id')];
+              final number = '#${o['number']}';
+              String? message;
+              if (data.customer && old != null) {
+                if (o['answer'] != null && old['answer'] == null) {
+                  message = t(
+                    'الفرع رد على طلبك $number',
+                    'New reply on order $number',
+                  );
+                } else if (old['status'] != o['status']) {
+                  message = switch (o['status']) {
+                    'accepted' => t(
+                      'تم قبول $number • الجاهزية ${dateText(o["eta"])}',
+                      'Order $number accepted • ready ${dateText(o["eta"])}',
+                    ),
+                    'preparing' => t(
+                      'طلبك $number بيتجهز',
+                      'Preparing $number',
+                    ),
+                    'ready' => t(
+                      'طلبك $number جاهز للتقديم',
+                      'Order $number is ready',
+                    ),
+                    'completed' => t(
+                      'تم تسليم طلبك $number',
+                      'Order $number delivered',
+                    ),
+                    'cancelled' => t(
+                      'تم إلغاء الطلب $number',
+                      'Order $number cancelled',
+                    ),
+                    _ => null,
+                  };
+                }
+              } else if (['branch', 'employee'].contains(data.role)) {
+                if (needsAnswer(o) && old?['asked_at'] == null) {
+                  message = t(
+                    'استفسار عن التأخير • $number • ${seatName(c, o.str("label"))}',
+                    'Delay inquiry • $number • ${seatName(c, o.str("label"))}',
+                  );
+                } else if (old == null && o['status'] == 'pending') {
+                  message = t(
+                    'طلب جديد $number • ${seatName(c, o.str("label"))}',
+                    'New order $number • ${seatName(c, o.str("label"))}',
+                  );
+                }
+              }
+              if (message != null) {
+                ScaffoldMessenger.of(c)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(message),
+                      action: SnackBarAction(
+                        label: t('عرض', 'View'),
+                        onPressed: () {
+                          if (mounted) go('orders');
+                        },
+                      ),
+                    ),
+                  );
+                break;
+              }
+            }
           }
         }
         if (s.failure != null && s.failure != 'load') {
@@ -103,55 +182,105 @@ class _WorkspaceState extends State<Workspace> {
           return FirstLogin(data.me.str('step'), data.me.str('username'));
         }
         final customer = data.customer;
+        if (customer &&
+            data.me.containsKey('welcomed_at') &&
+            data.me['welcomed_at'] == null &&
+            !data.list('orders').any(openOrder)) {
+          return Welcome(data.me.str('name'), state.busy);
+        }
+        final questions = ['branch', 'employee'].contains(data.role)
+            ? data.list('orders').where(needsAnswer).length
+            : 0;
         final role = roleLabel(c, data.role);
-        final entries = <(String, IconData, String)>[
-          (
-            'home',
-            customer
-                ? Icons.storefront_outlined
-                : Icons.space_dashboard_outlined,
-            customer ? t('المطاعم', 'Restaurants') : t('الرئيسية', 'Overview'),
-          ),
-          ('restaurants', Icons.storefront, t('المطاعم', 'Restaurants')),
-          ('catalog', Icons.restaurant_menu, t('إدارة المنيو', 'Edit menu')),
-          ('branches', Icons.location_on_outlined, t('الفروع', 'Branches')),
-          ('info', Icons.info_outline, t('المطعم والضريبة', 'Details & VAT')),
-          ('people', Icons.manage_accounts_outlined, t('الفريق', 'Staff')),
-          (
-            'attendance',
-            Icons.punch_clock_outlined,
-            t('الحضور والانصراف', 'Attendance'),
-          ),
-          (
-            'layout',
-            Icons.table_restaurant,
-            t('الطاولات والكراسي', 'Tables & chairs'),
-          ),
-          (
-            'availability',
-            Icons.toggle_on_outlined,
-            t('إدارة المنيو والتوافر', 'Menu availability'),
-          ),
-          (
-            'menu',
-            Icons.menu_book_outlined,
-            customer ? t('المنيو', 'Menu') : t('معاينة المنيو', 'Preview'),
-          ),
-          ('cart', Icons.shopping_bag_outlined, t('السلة', 'Basket')),
-          (
-            'orders',
-            Icons.receipt_long_outlined,
-            customer
-                ? t('طلباتي', 'My orders')
-                : t('طلبات الفرع', 'Branch orders'),
-          ),
-          ('account', Icons.person_outline, t('حسابي', 'Account')),
-        ].where((entry) => canOpen(data.role, entry.$1)).toList();
+        final table = customer ? data.find('seats', seat) : null;
+        final canOrder =
+            table?['mine'] == true &&
+            table?['kind'] == 'table' &&
+            table?['bid'] == bid &&
+            !data.list('orders').any(openOrder);
+        final entries =
+            <(String, IconData, String)>[
+                  (
+                    'home',
+                    customer
+                        ? Icons.storefront_outlined
+                        : Icons.space_dashboard_outlined,
+                    customer
+                        ? t('المطاعم', 'Restaurants')
+                        : t('الرئيسية', 'Overview'),
+                  ),
+                  (
+                    'restaurants',
+                    Icons.storefront,
+                    t('المطاعم', 'Restaurants'),
+                  ),
+                  (
+                    'catalog',
+                    Icons.restaurant_menu,
+                    t('إدارة المنيو', 'Edit menu'),
+                  ),
+                  (
+                    'branches',
+                    Icons.location_on_outlined,
+                    t('الفروع', 'Branches'),
+                  ),
+                  (
+                    'info',
+                    Icons.info_outline,
+                    t('المطعم والضريبة', 'Details & VAT'),
+                  ),
+                  (
+                    'people',
+                    Icons.manage_accounts_outlined,
+                    t('الفريق', 'Staff'),
+                  ),
+                  (
+                    'attendance',
+                    Icons.punch_clock_outlined,
+                    t('الحضور والانصراف', 'Attendance'),
+                  ),
+                  (
+                    'layout',
+                    Icons.table_restaurant,
+                    t('الطاولات والكراسي', 'Tables & chairs'),
+                  ),
+                  (
+                    'availability',
+                    Icons.toggle_on_outlined,
+                    t('إدارة المنيو والتوافر', 'Menu availability'),
+                  ),
+                  (
+                    'menu',
+                    Icons.menu_book_outlined,
+                    customer
+                        ? t('المنيو', 'Menu')
+                        : t('معاينة المنيو', 'Preview'),
+                  ),
+                  ('cart', Icons.shopping_bag_outlined, t('السلة', 'Basket')),
+                  (
+                    'orders',
+                    Icons.receipt_long_outlined,
+                    customer
+                        ? t('طلباتي', 'My orders')
+                        : t('طلبات الفرع', 'Branch orders'),
+                  ),
+                  ('account', Icons.person_outline, t('حسابي', 'Account')),
+                ]
+                .where(
+                  (entry) =>
+                      canOpen(data.role, entry.$1) &&
+                      (!customer ||
+                          canOrder ||
+                          !{'menu', 'cart'}.contains(entry.$1)),
+                )
+                .toList();
         final wide = MediaQuery.sizeOf(c).width >= 900;
         final count = c.watch<BasketCubit>().state.count;
         final current = entries.indexWhere((e) => e.$1 == page);
         Widget icon((String, IconData, String) e) => e.$1 == 'cart' && count > 0
             ? Badge.count(count: count, child: Icon(e.$2))
+            : e.$1 == 'orders' && questions > 0
+            ? Badge.count(count: questions, child: Icon(e.$2))
             : Icon(e.$2);
         final sidebar = Material(
           color: Theme.of(c).colorScheme.surface,
@@ -258,6 +387,23 @@ class _WorkspaceState extends State<Workspace> {
                     children: [
                       if (state.busy)
                         const LinearProgressIndicator(minHeight: 2),
+                      if (questions > 0 && page != 'orders')
+                        Material(
+                          color: Theme.of(c).colorScheme.primaryContainer,
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.notifications_active_outlined,
+                            ),
+                            title: Text(
+                              t(
+                                'استفسارات تأخير بانتظار الرد ($questions)',
+                                'Delay inquiries awaiting reply ($questions)',
+                              ),
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => go('orders'),
+                          ),
+                        ),
                       Expanded(
                         child: SingleChildScrollView(
                           key: PageStorageKey('$page-$rid-$bid'),
@@ -276,9 +422,11 @@ class _WorkspaceState extends State<Workspace> {
                                                   'اختار الفرع',
                                                   'Select branch',
                                                 ),
+                                                'menu' ||
+                                                'cart' ||
                                                 'seats' => t(
-                                                  'اختار مكانك',
-                                                  'Choose a seat',
+                                                  'اختار التربيزة',
+                                                  'Choose a table',
                                                 ),
                                                 _ => role,
                                               }

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../domain/catalog.dart';
 import '../domain/menu_photo.dart';
 import 'dish_photo.dart';
+import 'discovery.dart';
 import '../application/controllers.dart';
 import 'shared.dart';
 
@@ -60,121 +61,56 @@ class Shopping extends StatelessWidget {
         restaurant == null ||
         page == 'branches' ||
         branch == null) {
-      final home = page == 'home' || restaurant == null;
-      final list = home
-          ? data.list('restaurants')
-          : data.list('branches').where((e) => e['rid'] == rid).toList();
-      return stack([
-        Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: espresso,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: DefaultTextStyle(
-                  style: const TextStyle(color: Colors.white),
-                  child: stack([
-                    Text(
-                      home
-                          ? t(
-                              'أهلًا، ${data.me['name']}',
-                              'Hello, ${data.me['name']}',
-                            )
-                          : c.label(restaurant),
-                      style: const TextStyle(color: amber, fontSize: 17),
-                    ),
-                    title(
-                      home
-                          ? t(
-                              'هتطلب منين النهارده؟',
-                              'Where are we eating today?',
-                            )
-                          : t('اختار أقرب فرع', 'Choose a branch'),
-                    ),
-                  ]),
-                ),
-              ),
-              Icon(
-                home ? Icons.ramen_dining : Icons.location_on_outlined,
-                size: 60,
-                color: amber,
-              ),
-            ],
-          ),
-        ),
-        if (!home)
-          TextButton.icon(
-            onPressed: () => go('home'),
-            icon: const Icon(Icons.arrow_back),
-            label: Text(t('كل المطاعم', 'All restaurants')),
-          ),
-        if (list.isEmpty)
-          empty(
-            c,
-            home
-                ? t('لسه مفيش مطاعم متاحة', 'No restaurants available yet')
-                : t('لا توجد فروع متاحة', 'No open branches'),
-          ),
-        tiles([
-          for (final e in list)
-            Builder(
-              builder: (_) {
-                final info = e['info'] as Data;
-                return panel([
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        child: Icon(
-                          home ? Icons.storefront : Icons.place_outlined,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: title(c.label(e))),
-                    ],
-                  ),
-                  for (final key in [
-                    c.ar ? 'description' : 'description_en',
-                    'address',
-                    'hours',
-                    'phone',
-                    'whatsapp',
-                    'maps',
-                  ])
-                    if (info.str(key).isNotEmpty) SelectableText(info.str(key)),
-                  FilledButton.tonal(
-                    onPressed: () => home
-                        ? change(e['id'], null, 'branches')
-                        : change(rid, e['id'], 'seats'),
-                    child: Text(
-                      home
-                          ? t('عرض الفروع', 'See branches')
-                          : t('اختيار المكان', 'Choose seat'),
-                    ),
-                  ),
-                ]);
-              },
-            ),
-        ]),
-      ]);
+      return Discovery(
+        data,
+        page == 'home' ? null : restaurant,
+        change,
+        () => go('home'),
+      );
     }
-    final seats = data.list('seats');
-    if (resource == null || resource['mine'] != true || page == 'seats') {
+    final seats = data
+        .list('seats')
+        .where((e) => e['kind'] == 'table' && e['bid'] == bid)
+        .toList();
+    final address = (branch['info'] as Data?)?.str('address') ?? '';
+    final otherBranches =
+        data.list('branches').where((b) => b['rid'] == rid).length > 1;
+    if (resource == null ||
+        resource['mine'] != true ||
+        resource['kind'] != 'table' ||
+        resource['bid'] != bid ||
+        page == 'seats') {
       return stack([
         ListTile(
           title: title(c.label(branch)),
           subtitle: Text(
-            t('المكان بيتحجز لمدة ١٥ دقيقة', 'Seats are held for 15 minutes'),
+            [
+              if (address.isNotEmpty) address,
+              t(
+                'اختار رقم التربيزة عشان تفتح المنيو. الحجز لمدة ١٥ دقيقة.',
+                'Select your table to open the menu. We hold it for 15 minutes.',
+              ),
+            ].join('\n'),
           ),
           trailing: IconButton(
-            onPressed: () => change(rid, null, 'branches'),
+            tooltip: t('تغيير الفرع', 'Change branch'),
+            onPressed: () => change(
+              otherBranches ? rid : null,
+              null,
+              otherBranches ? 'branches' : 'home',
+            ),
             icon: const Icon(Icons.edit_location_alt_outlined),
           ),
         ),
+        if (seat != null && resource?['mine'] != true)
+          Text(
+            t(
+              'الحجز انتهى. اختار تربيزة تاني.',
+              'Your reservation expired. Select a table again.',
+            ),
+          ),
         if (seats.isEmpty)
-          empty(c, t('لا توجد أماكن متاحة', 'No seats available')),
+          empty(c, t('لا توجد ترابيزات متاحة', 'No tables available')),
         tiles([
           for (final e in seats)
             Card(
@@ -191,9 +127,7 @@ class Shopping extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   child: stack([
                     Icon(
-                      e['kind'] == 'table'
-                          ? Icons.table_restaurant
-                          : Icons.chair_alt_outlined,
+                      Icons.table_restaurant,
                       size: 36,
                       color: e['busy'] && !e['mine']
                           ? Colors.grey
@@ -274,12 +208,18 @@ class Shopping extends StatelessWidget {
               onPressed: () async {
                 if (!await confirm(
                       c,
-                      t('تأكيد إرسال الطلب للمطبخ؟', 'Send order to kitchen?'),
+                      t(
+                        'تأكيد الطلب في ${c.label(branch)} • ${seatName(c, "table ${resource['number']}")}؟',
+                        'Place order at ${c.label(branch)} • ${seatName(c, "table ${resource['number']}")}?',
+                      ),
                     ) ||
                     !c.mounted) {
                   return;
                 }
-                if (await c.bloc.run('checkout', cart.checkout(seat!, vat)) &&
+                if (await c.bloc.run('checkout', {
+                      ...cart.checkout(seat!, vat),
+                      'bid': bid,
+                    }) &&
                     c.mounted) {
                   c.cart.clear();
                   go('orders');

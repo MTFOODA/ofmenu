@@ -1,6 +1,10 @@
 import 'menu_photo.dart';
 import 'catalog.dart';
 
+abstract interface class OrderSignals {
+  Stream<void> watchOrders();
+}
+
 abstract interface class Repository {
   String? get userId;
   String get email;

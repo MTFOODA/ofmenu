@@ -187,8 +187,22 @@ class Management extends StatelessWidget {
                     child: Icon(Icons.people_outline),
                   ),
                   title: Text('${e["customers"] ?? 0}'),
-                  subtitle: Text(t('عدد العملاء', 'Customer count')),
+                  subtitle: Text(
+                    t('إجمالي العملاء بدون تكرار', 'Unique customers overall'),
+                  ),
                 ),
+                const Divider(),
+                if (e.rows('locations').isEmpty)
+                  Text(t('لا توجد فروع', 'No branches')),
+                for (final location in e.rows('locations'))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.store_outlined),
+                    title: Text(c.label(location)),
+                    trailing: Text(
+                      '${location["customers"]} ${t("عميل", "customers")}',
+                    ),
+                  ),
               ]),
           ]),
         ]);
@@ -227,8 +241,28 @@ class Management extends StatelessWidget {
     }
     if (page == 'home') {
       final orders = data.list('orders');
+      final day = data.data['branch_day'] as Data?;
       return stack([
-        title(c.label(b)),
+        title('${c.label(r)} • ${c.label(b)}'),
+        if (day != null)
+          panel([
+            title(t('ملخص الفرع اليوم', 'Branch today')),
+            Text('${day["day"]} • ${t("بتوقيت القاهرة", "Cairo time")}'),
+            Wrap(
+              spacing: 20,
+              runSpacing: 12,
+              children: [
+                for (final e in {
+                  'orders': t('الطلبات', 'Orders'),
+                  'customers': t('العملاء', 'Customers'),
+                  'completed': t('تم التسليم', 'Delivered'),
+                  'cancelled': t('ملغي', 'Cancelled'),
+                }.entries)
+                  Column(children: [title('${day[e.key]}'), Text(e.value)]),
+              ],
+            ),
+          ]),
+        title(t('طلبات الفرع الحالية', 'Live branch queue')),
         tiles([
           for (final status in ['pending', 'accepted', 'preparing', 'ready'])
             panel([
@@ -732,7 +766,12 @@ class _EditorState extends State<Editor> {
                   'hours': t('ساعات العمل', 'Opening hours'),
                   'maps': 'Google Maps',
                 }.entries)
-                  field(e.key, e.value, optional: true, target: input['info']),
+                  field(
+                    e.key,
+                    e.value,
+                    optional: type != 'branch' || e.key != 'address',
+                    target: input['info'],
+                  ),
               if (['item', 'category'].contains(type))
                 field('pos', t('ترتيب العرض', 'Display order'), number: true),
               if (type == 'item') ...[

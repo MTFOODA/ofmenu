@@ -85,6 +85,8 @@ class WorkspaceBloc extends Bloc<Request, ScreenState> {
   final Repository repo;
   String? restaurant, branch, day;
   Timer? _timer;
+  StreamSubscription<void>? _signals;
+  Timer? _debounce;
   bool _pending = false;
   WorkspaceBloc(this.repo) : super((catalog: null, busy: true, failure: null)) {
     on<Request>(
@@ -92,6 +94,14 @@ class WorkspaceBloc extends Bloc<Request, ScreenState> {
       transformer: (events, mapper) => events.asyncExpand(mapper),
     );
     add(Refresh());
+    if (repo case final OrderSignals signals) {
+      _signals = signals.watchOrders().listen((_) {
+        _debounce?.cancel();
+        _debounce = Timer(const Duration(milliseconds: 250), () {
+          if (!isClosed) add(Refresh());
+        });
+      });
+    }
     _timer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (!state.busy && !_pending) {
         add(Refresh());
@@ -142,6 +152,8 @@ class WorkspaceBloc extends Bloc<Request, ScreenState> {
   @override
   Future<void> close() {
     _timer?.cancel();
+    _debounce?.cancel();
+    _signals?.cancel();
     return super.close();
   }
 }

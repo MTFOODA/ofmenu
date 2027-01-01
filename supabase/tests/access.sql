@@ -84,6 +84,9 @@ begin
  perform public.ofmenu_api('toggle',jsonb_build_object('type','restaurants','id',r));
 end $$;
 reset role;
+savepoint tracking;
+\ir tracking.sql
+rollback to savepoint tracking;
 do $$
 declare r uuid;b uuid;employee uuid:=gen_random_uuid();lo timestamptz:='2020-01-01 00:00:00+02';result jsonb;
 begin

@@ -7,7 +7,7 @@ Arabic and English restaurant ordering for Flutter Web, Android, iOS and Windows
 ## Application structure
 
 - `lib/domain` contains pricing, cart rules, catalog filtering and the repository contract.
-- `lib/application` contains Cubits for the session, preferences and basket. WorkspaceBloc processes commands and refreshes sequentially and polls every 15 seconds.
+- `lib/application` contains Cubits for the session, preferences and basket. WorkspaceBloc processes commands and refreshes sequentially and refreshes on Realtime signals with a 15-second polling fallback.
 - `lib/data` implements the repository with Supabase. Flutter ships only the project URL and publishable key.
 - `lib/presentation` contains role-specific navigation and responsive screens.
 - `supabase/migrations` creates the private `ofmenu` schema, Auth triggers, reservation and checkout transactions, history tables and Storage policies. Tables use RLS with direct access restricted. The authenticated invoker RPC delegates to a private function which enforces account and tenant scope. The username lookup is reserved for the server.
@@ -58,7 +58,9 @@ Only new uploads are converted. Replacing or removing an image updates the menu 
 
 ## Operations
 
-On a new Supabase project review and apply the migrations in order and deploy the username function. Keep email confirmations enabled. Provision the first platform administrator with a server-side invitation in `ofmenu.invitations` for their verified email and reserved lowercase username. Customers register once, confirm email and then use username and password. At first sign-in, each user must choose a different password. A database trigger observes the Auth update. Users then choose whether to link Google and can skip it. A manager can assign a verified account or reserve an email and optional username. An invitation is a reservation, so share the registration instructions separately. The recipient signs up and confirms the matching email. The customer holds a seat for 15 minutes before checkout. Checkout verifies prices and releases occupied seats on completion or cancellation.
+On a new Supabase project review and apply the migrations in order and deploy the username function. Keep email confirmations enabled. Provision the first platform administrator with a server-side invitation in `ofmenu.invitations` for their verified email and reserved lowercase username. Customers register once, confirm email and then use username and password. At first sign-in, each user must choose a different password. A database trigger observes the Auth update. Users then choose whether to link Google and can skip it. A manager can assign a verified account or reserve an email and optional username. An invitation is a reservation, so share the registration instructions separately. The recipient signs up and confirms the matching email. Each customer sees the introduction once per account. Search finds restaurant names in either language. A single open branch goes straight to table selection. Multiple open branches show their addresses first. A customer must reserve an active table at the chosen branch before the API returns menu items. Chairs are for layout only. Checkout verifies the 15-minute reservation, branch, availability and prices. The table stays occupied until completion or cancellation.
+
+The branch sets an estimated ready time at acceptance. Customers can follow the order through delivery and ask once after that time while the order is open. Only staff assigned to the branch can reply. The answer stays with the order. In-app alerts use Supabase Realtime on `public.ofmenu_order_signals`. RLS limits each account to its own timestamp. The app fetches order details through the scoped API. There are no device push notifications when the app is closed.
 
 ### Access by role
 
@@ -66,10 +68,10 @@ The API scopes each read and mutation independently of the Flutter navigation.
 
 | Account | Access |
 | --- | --- |
-| Platform administrator | Restaurant names and status, manager usernames, activation and pending invitations. The dashboard counts unique customers who ordered per restaurant. |
+| Platform administrator | Restaurant names and status, manager usernames, activation and pending invitations. The dashboard counts distinct ordering accounts for each branch and each restaurant across all time. An account can count in several branches and only once in the restaurant total. |
 | Restaurant manager | Own restaurant details, VAT, branches, product catalog, menu preview by branch, team roles, attendance and daily results. |
 | Branch lead | Own branch preview, category and item availability, seating, employee accounts and orders. Existing branch accounts keep this role. |
-| Branch employee | Own branch orders and status changes. |
+| Branch employee | Own branch daily counts, orders, delay replies and status changes. |
 | Customer | Active storefronts, reservations, ordering and personal order history. |
 
 The branch queue includes all open orders and up to 200 closed orders. Daily reports count every order placed during the selected Cairo day, grouped by current status. Profit is completed sales excluding VAT minus the total daily cost entered by the manager for that branch. Missing costs leave profit blank. Enter zero only when there were no costs.
