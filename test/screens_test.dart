@@ -21,15 +21,49 @@ class Demo implements Repository {
   @override
   Future<Data> command(String action, Data input) async => {};
   @override
-  Future<Catalog> load(String? restaurant, String? branch) async => Catalog({
+  Future<Catalog> load(
+    String? restaurant,
+    String? branch, {
+    String? day,
+  }) async => Catalog({
     'me': {
       'role': role,
       'name': 'Test',
       'id': 'u',
       'username': 'qa',
-      'rid': role == 'owner' || role == 'branch' ? 'r' : null,
-      'bid': role == 'branch' ? 'b' : null,
+      'rid': role == 'owner' || ['branch', 'employee'].contains(role)
+          ? 'r'
+          : null,
+      'bid': ['branch', 'employee'].contains(role) ? 'b' : null,
     },
+    'day': '2027-01-01',
+    'today': '2027-01-01',
+    'summary': [
+      {
+        'bid': 'b',
+        'ar': 'الفرع',
+        'en': 'Cairo',
+        'orders': 4,
+        'completed': 2,
+        'completed_numbers': [1, 2],
+        'cancelled_numbers': [3],
+        'open_numbers': [4],
+        'cancelled': 1,
+        'sales': 110,
+        'cost': 50,
+        'profit': 60,
+      },
+    ],
+    'attendance': [
+      {
+        'id': 'worker',
+        'name': 'Team member',
+        'seconds': 5400,
+        'sessions': [
+          {'bid': 'b', 'state': 'logout', 'start': '09:00', 'end': '10:30'},
+        ],
+      },
+    ],
     'restaurants': [
       {
         'id': 'r',
@@ -88,8 +122,12 @@ class FirstVisit extends Demo {
   FirstVisit() : super('customer');
   String? step = 'password';
   @override
-  Future<Catalog> load(String? restaurant, String? branch) async {
-    if (step == null) return super.load(restaurant, branch);
+  Future<Catalog> load(
+    String? restaurant,
+    String? branch, {
+    String? day,
+  }) async {
+    if (step == null) return super.load(restaurant, branch, day: day);
     return Catalog({
       'me': {'step': step, 'username': 'new user'},
     });
@@ -136,7 +174,14 @@ void main() {
     expect(find.text('See branches'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
-  for (final role in [null, 'admin', 'owner', 'branch', 'customer']) {
+  for (final role in [
+    null,
+    'admin',
+    'owner',
+    'branch',
+    'employee',
+    'customer',
+  ]) {
     for (final width in [360.0, 1260.0]) {
       testWidgets('$role at $width', (tester) async {
         tester.view.physicalSize = Size(width, 840);
@@ -171,25 +216,69 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.textContaining('11.40'), findsWidgets);
         }
-        if (width > 500 && role == 'admin') {
-          for (final text in [
+        if (width > 500 && role != null && role != 'customer') {
+          final links = switch (role) {
+            'admin' => ['Restaurants'],
+            'owner' => [
+              'Edit menu',
+              'Branches',
+              'Details & VAT',
+              'Staff',
+              'Attendance',
+              'Preview',
+            ],
+            'branch' => [
+              'Menu availability',
+              'Tables & chairs',
+              'Staff',
+              'Preview',
+              'Branch orders',
+            ],
+            _ => ['Branch orders'],
+          };
+          if (role == 'owner') {
+            expect(find.textContaining('60.00'), findsOneWidget);
+            await tester.tap(find.text('Order numbers'));
+            await tester.pumpAndSettle();
+            expect(find.text('#1 · #2'), findsOneWidget);
+            expect(find.text('#3'), findsOneWidget);
+          }
+          expect(find.text('Customers'), findsNothing);
+          expect(find.text('Activity'), findsNothing);
+          for (final label in [
             'Restaurants',
             'Edit menu',
             'Branches',
             'Details & VAT',
             'Staff',
-            'Tables & chairs',
-            'Availability',
+            'Attendance',
             'Preview',
-            'Orders',
-            'Account',
+            'Menu availability',
+            'Tables & chairs',
+            'Branch orders',
           ]) {
+            if (!links.contains(label)) {
+              expect(find.widgetWithText(ListTile, label), findsNothing);
+            }
+          }
+          for (final text in [...links, 'Account']) {
             final link = find.widgetWithText(ListTile, text).first;
             await tester.ensureVisible(link);
             await tester.pumpAndSettle();
             await tester.tap(link);
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);
+            if (text == 'Attendance') {
+              expect(find.textContaining('01:30:00'), findsOneWidget);
+            }
+            if (text == 'Restaurants') {
+              expect(find.textContaining('VAT'), findsNothing);
+              await tester.tap(find.byIcon(Icons.edit_outlined).first);
+              await tester.pumpAndSettle();
+              expect(find.byType(TextFormField), findsNWidgets(2));
+              Navigator.pop(tester.element(find.byType(TextFormField).first));
+              await tester.pumpAndSettle();
+            }
           }
         }
         await tester.pumpWidget(const SizedBox.shrink());

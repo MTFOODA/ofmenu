@@ -62,6 +62,11 @@ sealed class Request {}
 
 class Refresh extends Request {}
 
+class SelectDay extends Request {
+  final String? day;
+  SelectDay(this.day);
+}
+
 class SelectScope extends Request {
   final String? rid, bid;
   SelectScope(this.rid, this.bid);
@@ -78,7 +83,7 @@ typedef ScreenState = ({Catalog? catalog, bool busy, String? failure});
 
 class WorkspaceBloc extends Bloc<Request, ScreenState> {
   final Repository repo;
-  String? restaurant, branch;
+  String? restaurant, branch, day;
   Timer? _timer;
   bool _pending = false;
   WorkspaceBloc(this.repo) : super((catalog: null, busy: true, failure: null)) {
@@ -102,6 +107,7 @@ class WorkspaceBloc extends Bloc<Request, ScreenState> {
   }
 
   Future<void> _handle(Request event, Emitter<ScreenState> emit) async {
+    if (event is SelectDay) day = event.day;
     final switching = event is SelectScope;
     if (switching) {
       restaurant = event.rid;
@@ -117,7 +123,7 @@ class WorkspaceBloc extends Bloc<Request, ScreenState> {
         await repo.command(event.action, event.input);
         committed = true;
       }
-      final next = await repo.load(restaurant, branch);
+      final next = await repo.load(restaurant, branch, day: day);
       emit((catalog: next, busy: false, failure: null));
     } catch (_) {
       emit((

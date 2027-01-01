@@ -42,7 +42,23 @@ psql -X -v ON_ERROR_STOP=1 -d ofmenu_test -f supabase/tests/local.sql
 
 ## Operations
 
-On a new Supabase project review and apply the migrations in order and deploy the username function. Keep email confirmations enabled. Provision the first platform administrator with a server-side invitation in `ofmenu.invitations` for their verified email and reserved lowercase username. Customers register once, confirm email and then use username and password. At first sign-in, each user must choose a different password. A database trigger observes the Auth update. Users then choose whether to link Google and can skip it. Account roles are assigned to existing verified users by authorized managers. The restaurant owner creates a branch, configures seating, adds categories and items, and sets VAT. Branch users manage availability and progress orders. The customer holds a seat for 15 minutes before checking out. Checkout checks prices again and releases occupied seats on completion or cancellation. The orders page shows the latest 200 accessible orders. Archiving preserves historical records.
+On a new Supabase project review and apply the migrations in order and deploy the username function. Keep email confirmations enabled. Provision the first platform administrator with a server-side invitation in `ofmenu.invitations` for their verified email and reserved lowercase username. Customers register once, confirm email and then use username and password. At first sign-in, each user must choose a different password. A database trigger observes the Auth update. Users then choose whether to link Google and can skip it. A manager can assign a verified account or reserve an email and optional username. An invitation is a reservation, so share the registration instructions separately. The recipient signs up and confirms the matching email. The customer holds a seat for 15 minutes before checkout. Checkout verifies prices and releases occupied seats on completion or cancellation.
+
+### Access by role
+
+The API scopes each read and mutation independently of the Flutter navigation.
+
+| Account | Access |
+| --- | --- |
+| Platform administrator | Restaurant names and status, manager usernames, activation and pending invitations. The dashboard counts unique customers who ordered per restaurant. |
+| Restaurant manager | Own restaurant details, VAT, branches, product catalog, menu preview by branch, team roles, attendance and daily results. |
+| Branch lead | Own branch preview, category and item availability, seating, employee accounts and orders. Existing branch accounts keep this role. |
+| Branch employee | Own branch orders and status changes. |
+| Customer | Active storefronts, reservations, ordering and personal order history. |
+
+The branch queue includes all open orders and up to 200 closed orders. Daily reports count every order placed during the selected Cairo day, grouped by current status. Profit is completed sales excluding VAT minus the total daily cost entered by the manager for that branch. Missing costs leave profit blank. Enter zero only when there were no costs.
+
+Attendance starts when a branch user opens an authenticated workspace. The client checks in every 15 seconds and records explicit sign-out. If updates stop for more than two minutes the interval ends at the last confirmed connection. Reports mark disconnections separately, split intervals at Cairo midnight and merge overlapping devices per employee. These durations measure connected time and cannot verify physical presence.
 
 Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` only in the trusted environment used for Supabase Auth configuration. Review `supabase config diff` before any push. Configure redirect URLs per environment. Do not put secrets in Flutter or web assets.
 

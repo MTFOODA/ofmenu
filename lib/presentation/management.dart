@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 
 import '../domain/catalog.dart';
 import 'shared.dart';
+import 'daily_report.dart';
 import 'shopping.dart';
 
 class Management extends StatelessWidget {
@@ -48,7 +49,7 @@ class Management extends StatelessWidget {
     Future<void> edit(String type, [Data? existing]) async {
       final out = await sheet<Data>(
         c,
-        (_) => Editor(type, existing, cats, branches, ctx, c, admin),
+        (_) => Editor(type, existing, cats, branches, ctx, c, data.role),
       );
       if (out == null || !c.mounted) return;
       final saved = await c.bloc.run(type, out);
@@ -102,18 +103,6 @@ class Management extends StatelessWidget {
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (type == 'restaurant')
-                  IconButton(
-                    tooltip: t('فتح', 'Open'),
-                    icon: const Icon(Icons.open_in_new),
-                    onPressed: () => select(e['id'], null, 'info'),
-                  ),
-                if (type == 'branch')
-                  IconButton(
-                    tooltip: t('الطاولات', 'Tables'),
-                    icon: const Icon(Icons.table_restaurant),
-                    onPressed: () => select(id, e['id'], 'layout'),
-                  ),
                 IconButton(
                   tooltip: t('تعديل', 'Edit'),
                   icon: const Icon(Icons.edit_outlined),
@@ -130,181 +119,143 @@ class Management extends StatelessWidget {
                         : '${type}s',
                   }),
                 ),
-                if (type == 'restaurant')
-                  IconButton(
-                    tooltip: t('أرشفة', 'Archive'),
-                    icon: const Icon(Icons.archive_outlined),
-                    onPressed: () async {
-                      if (await confirm(
-                            c,
-                            t(
-                              'أرشفة المطعم وفروعه؟',
-                              'Archive this restaurant?',
-                            ),
-                          ) &&
-                          c.mounted) {
-                        await c.bloc.run('archive', {'id': e['id']});
-                      }
-                    },
-                  ),
               ],
             ),
           ],
         ),
       ),
     );
-    if (page == 'restaurants') {
+    Widget pending(Data invite) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.schedule),
+      title: Text(
+        invite.str('username').isEmpty
+            ? t('دعوة معلّقة', 'Pending invitation')
+            : '@${invite['username']}',
+      ),
+      subtitle: Text(
+        t('بانتظار التسجيل وتأكيد البريد', 'Awaiting email confirmation'),
+      ),
+      trailing: IconButton(
+        tooltip: t('إلغاء الدعوة', 'Revoke invitation'),
+        icon: const Icon(Icons.close),
+        onPressed: () async {
+          if (await confirm(c, t('إلغاء الدعوة؟', 'Revoke invitation?')) &&
+              c.mounted) {
+            await c.bloc.run('revoke_invitation', {'id': invite['id']});
+          }
+        },
+      ),
+    );
+    Future<void> status(Data user) async {
+      if (await confirm(c, t('تغيير حالة المستخدم؟', 'Change user status?')) &&
+          c.mounted) {
+        await c.bloc.run('user_state', {'id': user['id']});
+      }
+    }
+
+    if (admin) {
+      if (page == 'home') {
+        final active = restaurants.where((e) => e['active'] == true).length;
+        return stack([
+          title(t('ملخص المطاعم', 'Restaurant overview')),
+          Text(
+            '${t("نشط", "Active")}  $active   •   ${t("متوقف", "Paused")}  ${restaurants.length - active}',
+          ),
+          FilledButton.icon(
+            onPressed: () => select(null, null, 'restaurants'),
+            icon: const Icon(Icons.storefront),
+            label: Text(t('إدارة المطاعم', 'Manage restaurants')),
+          ),
+          Text(
+            t(
+              'عدد العملاء المختلفين اللي طلبوا من كل مطعم',
+              'Unique customers who placed an order at each restaurant',
+            ),
+          ),
+          if (restaurants.isEmpty) empty(c),
+          tiles([
+            for (final e in restaurants)
+              panel([
+                title(c.label(e)),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: amber,
+                    foregroundColor: espresso,
+                    child: Icon(Icons.people_outline),
+                  ),
+                  title: Text('${e["customers"] ?? 0}'),
+                  subtitle: Text(t('عدد العملاء', 'Customer count')),
+                ),
+              ]),
+          ]),
+        ]);
+      }
       return stack([
         add(t('إضافة مطعم', 'New restaurant'), 'restaurant'),
         for (final e in restaurants)
-          row('restaurant', e, subtitle: '${e['vat']}% VAT'),
-      ]);
-    }
-    if (page == 'history') {
-      final closed = data
-          .list('restaurants')
-          .where((e) => e['archived'] != null);
-      return closed.isEmpty
-          ? empty(c)
-          : stack([
-              for (final e in closed)
-                panel([
-                  title(c.label(e)),
-                  Text(dateText(e['archived'])),
-                  for (final br
-                      in data
-                          .list('branches')
-                          .where((i) => i['rid'] == e['id']))
-                    Text(c.label(br)),
-                  Text(
-                    '${t("الأصناف", "Items")}  ${data.list("items").where((i) => i["rid"] == e["id"]).length}',
-                  ),
-                  OutlinedButton(
-                    onPressed: () => c.bloc.run('archive', {'id': e['id']}),
-                    child: Text(t('استعادة', 'Restore')),
-                  ),
-                ]),
-            ]);
-    }
-    if (page == 'audit') {
-      return stack([
-        for (final e in data.list('audit'))
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.history),
-              title: Text(e.str('action')),
-              subtitle: Text(
-                '${data.find("people", e["actor"])?["name"] ?? ""} • ${dateText(e["at"])}',
-              ),
+          panel([
+            row(
+              'restaurant',
+              e,
+              subtitle: e['active'] ? t('نشط', 'Active') : t('متوقف', 'Paused'),
             ),
-          ),
+            for (final owner in e.rows('managers'))
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('@${owner['username']}'),
+                subtitle: Text(t('مدير المطعم', 'Restaurant manager')),
+                trailing: Switch(
+                  value: owner['active'],
+                  onChanged: (_) => status(owner),
+                ),
+              ),
+            for (final invite in e.rows('pending')) pending(invite),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  edit('assign', {'rid': e['id'], 'role': 'owner'}),
+              icon: const Icon(Icons.person_add_alt),
+              label: Text(t('إضافة مستخدم للمطعم', 'Add restaurant manager')),
+            ),
+          ]),
       ]);
+    }
+    if (page == 'attendance' || (page == 'home' && data.role == 'owner')) {
+      return DailyReport(data, attendance: page == 'attendance');
     }
     if (page == 'home') {
       final orders = data.list('orders');
-      final completed = orders.where((o) => o['status'] == 'completed');
-      final stats = <(IconData, String, String, String)>[
-        if (admin)
-          (
-            Icons.storefront,
-            t('المطاعم', 'Restaurants'),
-            '${restaurants.length}',
-            'restaurants',
-          ),
-        (
-          Icons.schedule,
-          t('طلبات مفتوحة', 'Open orders'),
-          '${orders.where(openOrder).length}',
-          'orders',
-        ),
-        (
-          Icons.payments_outlined,
-          t('إيراد الطلبات المكتملة', 'Completed sales'),
-          c.cash(completed.fold<num>(0, (n, e) => n + e['total'])),
-          'orders',
-        ),
-        (
-          Icons.group_outlined,
-          t('فريق العمل', 'Staff'),
-          '${data.list("people").where((p) => ["owner", "branch"].contains(p["role"])).length}',
-          'people',
-        ),
-        if (!branchUser)
-          (
-            Icons.location_on_outlined,
-            t('الفروع', 'Branches'),
-            '${data.list("branches").length}',
-            'branches',
-          ),
-        (
-          Icons.table_restaurant,
-          t('أماكن مشغولة', 'Occupied seats'),
-          '${data.list("seats").where((s) => s["busy"]).length}',
-          'layout',
-        ),
-      ];
       return stack([
-        title(
-          c.label(
-            branchUser
-                ? b
-                : admin
-                ? null
-                : r,
-          ),
-        ),
-        Text(t('ملخص آخر ٢٠٠ طلب', 'Based on the latest 200 orders')),
+        title(c.label(b)),
         tiles([
-          for (final e in stats)
-            Card(
-              child: InkWell(
-                onTap: () => select(id, branch, e.$4),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: stack([
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: CircleAvatar(
-                        backgroundColor: amber,
-                        foregroundColor: espresso,
-                        child: Icon(e.$1),
-                      ),
-                    ),
-                    Text(e.$2),
-                    title(e.$3),
-                  ]),
-                ),
-              ),
-            ),
-        ], width: 218),
-        if (admin && r == null)
-          add(t('أضف أول مطعم', 'Create your first restaurant'), 'restaurant'),
-        title(t('أحدث الطلبات', 'Recent orders')),
-        if (orders.isEmpty) empty(c),
-        for (final o in orders.take(6))
-          Card(
-            child: ListTile(
-              onTap: () => select(id, branch, 'orders'),
-              title: Text('#${o["number"]} • ${seatName(c, o["label"])}'),
-              subtitle: Text(dateText(o['placed'])),
-              trailing: Text(c.cash(o['total'])),
-            ),
+          for (final status in ['pending', 'accepted', 'preparing', 'ready'])
+            panel([
+              Text(switch (status) {
+                'pending' => t('جديد', 'New'),
+                'accepted' => t('مقبول', 'Accepted'),
+                'preparing' => t('قيد التحضير', 'Preparing'),
+                _ => t('جاهز', 'Ready'),
+              }),
+              title('${orders.where((o) => o["status"] == status).length}'),
+            ]),
+        ], width: 180),
+        FilledButton.icon(
+          onPressed: () => select(id, branch, 'orders'),
+          icon: const Icon(Icons.receipt_long),
+          label: Text(t('فتح طلبات الفرع', 'View branch orders')),
+        ),
+        if (branchUser)
+          OutlinedButton.icon(
+            onPressed: () => select(id, branch, 'availability'),
+            icon: const Icon(Icons.toggle_on_outlined),
+            label: Text(t('تعديل التوافر', 'Edit availability')),
           ),
       ]);
     }
+    if (r == null) return empty(c);
     final needsBranch = ['layout', 'availability', 'menu'].contains(page);
-    final users = ['people', 'customers', 'admins'].contains(page);
-    if (r == null && !users) {
-      return add(t('إضافة مطعم', 'New restaurant'), 'restaurant');
-    }
     final header = <Widget>[
-      if (admin && r != null && !['customers', 'admins'].contains(page))
-        dropdown(
-          restaurants,
-          id,
-          t('المطعم', 'Restaurant'),
-          (v) => select(v, null, page),
-        ),
       if (needsBranch && !branchUser && b != null)
         dropdown(
           branches,
@@ -312,65 +263,50 @@ class Management extends StatelessWidget {
           t('الفرع', 'Branch'),
           (v) => select(id, v, page),
         ),
+      if (branchUser) title(c.label(b)),
     ];
-    if (needsBranch && b == null) {
+    if ((needsBranch || page == 'people') && b == null) {
       return stack([
-        ...header,
         empty(c, t('أضف فرع أولًا', 'Create a branch first')),
         if (!branchUser) add(t('إضافة فرع', 'New branch'), 'branch'),
       ]);
     }
-    if (users) {
-      final people = data
-          .list('people')
-          .where(
-            (v) => switch (page) {
-              'admins' => v['role'] == 'admin',
-              'customers' => v['role'] == 'customer',
-              _ => v['rid'] == id && ['owner', 'branch'].contains(v['role']),
-            },
-          );
+    if (page == 'people') {
+      final people = data.list('people');
       return stack([
         ...header,
-        if (!branchUser && page != 'customers')
-          FilledButton.icon(
-            onPressed: () => edit('assign', {
-              'role': page == 'admins'
-                  ? 'admin'
-                  : admin
-                  ? 'owner'
-                  : 'branch',
-            }),
-            icon: const Icon(Icons.person_add_alt),
-            label: Text(t('تعيين مستخدم مسجّل', 'Assign a registered user')),
-          ),
+        FilledButton.icon(
+          onPressed: () =>
+              edit('assign', {'role': branchUser ? 'employee' : 'branch'}),
+          icon: const Icon(Icons.person_add_alt),
+          label: Text(t('إضافة موظف', 'Add employee')),
+        ),
+        for (final invite in data.list('pending')) pending(invite),
         if (people.isEmpty) empty(c),
         for (final e in people)
           panel([
-            Text('${e["name"]} • @${e["username"]}'),
-            SelectableText(e.str('email')),
             Text(
-              '${e["phone"]}  ${e["role"]}  ${c.label(data.find("branches", e["bid"]))}',
+              '${e["name"]} • @${e["username"]}',
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            if (!branchUser &&
-                data.me['id'] != e['id'] &&
-                (admin || e['role'] == 'branch'))
+            Text(
+              '${roleLabel(c, e.str("role"))} • ${c.label(data.find("branches", e["bid"]))}',
+            ),
+            SelectableText(e.str('email')),
+            Text(e['active'] ? t('نشط', 'Active') : t('متوقف', 'Paused')),
+            if (e['id'] != data.me['id'] &&
+                (!branchUser || e['role'] == 'employee'))
               Wrap(
                 children: [
+                  if (!branchUser)
+                    TextButton(
+                      onPressed: () => edit('assign', e),
+                      child: Text(
+                        t('تعديل الدور والفرع', 'Edit role and branch'),
+                      ),
+                    ),
                   TextButton(
-                    onPressed: () => edit('assign', e),
-                    child: Text(t('الصلاحية', 'Role')),
-                  ),
-                  TextButton(
-                    onPressed: () async {
-                      if (await confirm(
-                            c,
-                            t('تغيير حالة الحساب؟', 'Change account status?'),
-                          ) &&
-                          c.mounted) {
-                        await c.bloc.run('user_state', {'id': e['id']});
-                      }
-                    },
+                    onPressed: () => status(e),
                     child: Text(
                       e['active']
                           ? t('تعطيل', 'Disable')
@@ -387,7 +323,7 @@ class Management extends StatelessWidget {
         ...header,
         panel([
           title(c.label(r)),
-          Text('${t("ضريبة القيمة المضافة", "VAT")}  ${r!["vat"]}%'),
+          Text('${t("ضريبة القيمة المضافة", "VAT")}  ${r["vat"]}%'),
           for (final v in (r['info'] as Data).values)
             if (v.toString().isNotEmpty) SelectableText('$v'),
           FilledButton(
@@ -478,7 +414,7 @@ class Editor extends StatefulWidget {
   final List<Data> cats, branches;
   final Data scope;
   final BuildContext parent;
-  final bool admin;
+  final String role;
   const Editor(
     this.type,
     this.original,
@@ -486,7 +422,7 @@ class Editor extends StatefulWidget {
     this.branches,
     this.scope,
     this.parent,
-    this.admin, {
+    this.role, {
     super.key,
   });
   @override
@@ -520,8 +456,10 @@ class _EditorState extends State<Editor> {
         ],
     };
     if (widget.type == 'assign') {
-      input['rid'] = widget.scope['rid'];
-      input['bid'] = widget.scope['bid'];
+      input['rid'] = initial['rid'] ?? widget.scope['rid'];
+      input['bid'] = widget.role == 'admin'
+          ? null
+          : initial['bid'] ?? widget.scope['bid'];
     }
   }
 
@@ -673,35 +611,44 @@ class _EditorState extends State<Editor> {
         ] else if (type == 'assign') ...[
           Text(
             t(
-              'لازم المستخدم يسجّل ويأكد بريده أولًا',
-              'User must sign up and verify their email first.',
+              'الحساب المؤكّد بيتعيّن فورًا. للمستخدم الجديد احجز اسم دخول واطلب منه التسجيل وتأكيد نفس البريد.',
+              'Verified accounts are assigned immediately. New users must register and confirm this email to claim their invitation.',
             ),
           ),
-          field('email', t('البريد الإلكتروني', 'Email')),
-          selectField('role', t('الدور', 'Role'), {
-            'customer': t('عميل', 'Customer'),
-            if (widget.admin) 'admin': t('مدير المنصة', 'Administrator'),
-            if (widget.admin && input['rid'] != null)
-              'owner': t('مسؤول المطعم', 'Restaurant manager'),
-            if (widget.branches.isNotEmpty)
-              'branch': t('موظف فرع', 'Branch staff'),
-          }),
-          if (input['role'] == 'branch')
+          if (widget.original?['id'] == null) ...[
+            field('email', t('البريد الإلكتروني', 'Email')),
+            field(
+              'username',
+              t(
+                'اسم دخول للمستخدم الجديد (اختياري)',
+                'Reserve username (optional)',
+              ),
+              optional: true,
+            ),
+          ] else
+            Text(input.str('email')),
+          if (widget.role == 'owner') ...[
+            selectField('role', t('الدور', 'Role'), {
+              'branch': t('مسؤول الفرع', 'Branch lead'),
+              'employee': t('موظف الفرع', 'Employee'),
+            }),
             selectField('bid', t('الفرع', 'Branch'), {
               for (final e in widget.branches) e.str('id'): c.label(e),
             }),
+          ],
         ] else ...[
           field('ar', t('الاسم بالعربي', 'Arabic name')),
           field('en', t('الاسم بالإنجليزي', 'English name'), optional: true),
           if (type == 'branch') field('code', t('كود الفرع', 'Branch code')),
-          if (type == 'restaurant' && widget.original != null)
+          if (type == 'restaurant' && widget.role == 'owner')
             field(
               'vat',
               t('نسبة الضريبة %', 'VAT %'),
               number: true,
               decimal: true,
             ),
-          if (type == 'branch' || type == 'restaurant')
+          if (type == 'branch' ||
+              (type == 'restaurant' && widget.role == 'owner'))
             for (final e in {
               'description': t('الوصف', 'Description (AR)'),
               'description_en': t('الوصف بالإنجليزي', 'Description (EN)'),

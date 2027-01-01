@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../domain/catalog.dart';
+import '../domain/access.dart';
 import '../application/controllers.dart';
 import 'shared.dart';
 import 'first_login.dart';
@@ -18,7 +19,7 @@ class Workspace extends StatefulWidget {
 class _WorkspaceState extends State<Workspace> {
   String page = 'home';
   String? rid, bid, seat;
-  bool restored = false;
+  String? identity;
   void go(String next) => setState(() => page = next);
   void scope(
     String? restaurant,
@@ -40,8 +41,15 @@ class _WorkspaceState extends State<Workspace> {
     return BlocConsumer<WorkspaceBloc, ScreenState>(
       listener: (c, s) {
         final data = s.catalog;
-        if (!restored && data != null && data.me['step'] == null) {
-          restored = true;
+        if (data != null &&
+            data.me['step'] == null &&
+            identity != '${data.role}/${data.me['rid']}/${data.me['bid']}') {
+          if (identity != null) {
+            c.cart.clear();
+          }
+          identity = '${data.role}/${data.me['rid']}/${data.me['bid']}';
+          page = 'home';
+          seat = null;
           final u = data.me;
           if (u['lang'] != null) {
             c.read<SettingsCubit>().change(
@@ -94,23 +102,8 @@ class _WorkspaceState extends State<Workspace> {
         if (data.me['step'] != null) {
           return FirstLogin(data.me.str('step'), data.me.str('username'));
         }
-        final customer = data.customer,
-            admin = data.role == 'admin',
-            branch = data.role == 'branch';
-        final role = t(
-          switch (data.role) {
-            'admin' => 'إدارة المنصة',
-            'owner' => 'إدارة المطعم',
-            'branch' => 'إدارة الفرع',
-            _ => 'العميل',
-          },
-          switch (data.role) {
-            'admin' => 'Platform',
-            'owner' => 'Restaurant',
-            'branch' => 'Branch',
-            _ => 'Customer',
-          },
-        );
+        final customer = data.customer;
+        final role = roleLabel(c, data.role);
         final entries = <(String, IconData, String)>[
           (
             'home',
@@ -119,55 +112,41 @@ class _WorkspaceState extends State<Workspace> {
                 : Icons.space_dashboard_outlined,
             customer ? t('المطاعم', 'Restaurants') : t('الرئيسية', 'Overview'),
           ),
-          if (customer) ...[
-            ('menu', Icons.restaurant_menu, t('المنيو', 'Menu')),
-            ('cart', Icons.shopping_bag_outlined, t('السلة', 'Basket')),
-          ],
-          if (admin) ...[
-            ('restaurants', Icons.storefront, t('المطاعم', 'Restaurants')),
-            ('history', Icons.history, t('الأرشيف', 'Archive')),
-            ('customers', Icons.group_outlined, t('العملاء', 'Customers')),
-            (
-              'admins',
-              Icons.admin_panel_settings_outlined,
-              t('المديرون', 'Admins'),
-            ),
-            ('audit', Icons.policy_outlined, t('سجل النشاط', 'Activity')),
-          ],
-          if (!customer) ...[
-            if (!branch) ...[
-              (
-                'catalog',
-                Icons.restaurant_menu,
-                t('إدارة المنيو', 'Edit menu'),
-              ),
-              ('branches', Icons.location_on_outlined, t('الفروع', 'Branches')),
-              (
-                'info',
-                Icons.info_outline,
-                t('المطعم والضريبة', 'Details & VAT'),
-              ),
-            ],
-            ('people', Icons.manage_accounts_outlined, t('الفريق', 'Staff')),
-            (
-              'layout',
-              Icons.table_restaurant,
-              t('الطاولات والكراسي', 'Tables & chairs'),
-            ),
-            (
-              'availability',
-              Icons.toggle_on_outlined,
-              t('التوافر', 'Availability'),
-            ),
-            ('menu', Icons.menu_book_outlined, t('معاينة المنيو', 'Preview')),
-          ],
+          ('restaurants', Icons.storefront, t('المطاعم', 'Restaurants')),
+          ('catalog', Icons.restaurant_menu, t('إدارة المنيو', 'Edit menu')),
+          ('branches', Icons.location_on_outlined, t('الفروع', 'Branches')),
+          ('info', Icons.info_outline, t('المطعم والضريبة', 'Details & VAT')),
+          ('people', Icons.manage_accounts_outlined, t('الفريق', 'Staff')),
+          (
+            'attendance',
+            Icons.punch_clock_outlined,
+            t('الحضور والانصراف', 'Attendance'),
+          ),
+          (
+            'layout',
+            Icons.table_restaurant,
+            t('الطاولات والكراسي', 'Tables & chairs'),
+          ),
+          (
+            'availability',
+            Icons.toggle_on_outlined,
+            t('إدارة المنيو والتوافر', 'Menu availability'),
+          ),
+          (
+            'menu',
+            Icons.menu_book_outlined,
+            customer ? t('المنيو', 'Menu') : t('معاينة المنيو', 'Preview'),
+          ),
+          ('cart', Icons.shopping_bag_outlined, t('السلة', 'Basket')),
           (
             'orders',
             Icons.receipt_long_outlined,
-            customer ? t('طلباتي', 'My orders') : t('الطلبات', 'Orders'),
+            customer
+                ? t('طلباتي', 'My orders')
+                : t('طلبات الفرع', 'Branch orders'),
           ),
           ('account', Icons.person_outline, t('حسابي', 'Account')),
-        ];
+        ].where((entry) => canOpen(data.role, entry.$1)).toList();
         final wide = MediaQuery.sizeOf(c).width >= 900;
         final count = c.watch<BasketCubit>().state.count;
         final current = entries.indexWhere((e) => e.$1 == page);
@@ -228,6 +207,7 @@ class _WorkspaceState extends State<Workspace> {
         final selectedRestaurant = rid ?? data.me['rid'] as String?;
         final selectedBranch = bid ?? data.me['bid'] as String?;
         Widget content() {
+          if (!customer && !canOpen(data.role, page)) return empty(c);
           if (page == 'orders') return Orders(data);
           if (page == 'account') return Account(data.me);
           if (customer) {

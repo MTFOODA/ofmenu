@@ -1,7 +1,8 @@
 -- Run only within a disposable test transaction, never against user accounts.
 insert into auth.users(id,email,email_confirmed_at)
 select ('00000000-0000-0000-0000-00000000000'||n)::uuid,'test'||n||'@example.invalid',now() from generate_series(1,5) n;
-insert into ofmenu.invitations values ('test1@example.invalid','first admin','admin',null);
+insert into auth.sessions select id,id from auth.users;
+insert into ofmenu.invitations(email,username,role,rid) values ('test1@example.invalid','first admin','admin',null);
 set local role authenticated;
 do $$ begin
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
@@ -64,9 +65,16 @@ begin
  perform public.ofmenu_api('availability',ctx||jsonb_build_object('id',iid,'available',false));
  perform public.ofmenu_api('availability',ctx||jsonb_build_object('id',iid,'available',true));
  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
- perform public.ofmenu_api('archive',jsonb_build_object('id',rid));
+ assert (public.ofmenu_api('load')#>>'{restaurants,0,customers}')::int=1;
+ assert not public.ofmenu_api('load') ?| array['people','branches','orders','audit','items','attendance'];
+ begin perform public.ofmenu_api('archive',jsonb_build_object('id',rid));raise exception 'archive bypass';exception when raise_exception then if sqlerrm<>'denied' then raise;end if;end;
 end $test$;
 reset role;
+savepoint access_cases;
+\ir access.sql
+rollback to savepoint access_cases;
+-- The archive trigger remains available for privileged database maintenance only.
+update ofmenu.restaurants set archived=now();
 do $$ begin
  assert (select count(*)=1 from ofmenu.customer_order_item_add_ons_history);
  assert (select count(*)=5 from ofmenu.order_status_history);

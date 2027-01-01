@@ -221,3 +221,10 @@ String seatName(BuildContext c, String label) => label
     .replaceFirst('chair', c.t('كرسي', 'Chair'));
 String dateText(dynamic input) =>
     DateTime.tryParse('$input')?.toLocal().toString().substring(0, 16) ?? '';
+String roleLabel(BuildContext c, String role) => switch (role) {
+  'admin' => c.t('إدارة المنصة', 'Platform'),
+  'owner' => c.t('مدير المطعم', 'Restaurant manager'),
+  'branch' => c.t('مسؤول الفرع', 'Branch lead'),
+  'employee' => c.t('موظف الفرع', 'Employee'),
+  _ => c.t('العميل', 'Customer'),
+};

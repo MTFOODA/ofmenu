@@ -20,7 +20,7 @@ abstract interface class Repository {
   Future<void> google();
   Future<void> signOut();
   Future<void> password(String next);
-  Future<Catalog> load(String? restaurant, String? branch);
+  Future<Catalog> load(String? restaurant, String? branch, {String? day});
   Future<Data> command(String action, Data input);
   Future<String> upload(String restaurant, String extension, Uint8List bytes);
 }

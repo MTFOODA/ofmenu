@@ -72,15 +72,29 @@ class SupabaseRepository implements Repository {
   }
 
   @override
-  Future<void> signOut() => client.auth.signOut(scope: SignOutScope.local);
+  Future<void> signOut() async {
+    try {
+      await command('sign_out', {}).timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // Lost connections end at the server's last confirmed heartbeat.
+    } finally {
+      await client.auth.signOut(scope: SignOutScope.local);
+    }
+  }
+
   @override
   Future<void> password(String next) async {
     await client.auth.updateUser(UserAttributes(password: next));
   }
 
   @override
-  Future<Catalog> load(String? restaurant, String? branch) async =>
-      Catalog(await command('load', {'rid': restaurant, 'bid': branch}));
+  Future<Catalog> load(
+    String? restaurant,
+    String? branch, {
+    String? day,
+  }) async => Catalog(
+    await command('load', {'rid': restaurant, 'bid': branch, 'day': day}),
+  );
   @override
   Future<Data> command(String action, Data input) async =>
       await client.rpc('ofmenu_api', params: {'op': action, 'p': input});
